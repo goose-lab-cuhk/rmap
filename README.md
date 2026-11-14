@@ -69,9 +69,9 @@ rmap is one Go program with two measurement modes, built on one probe library.
 | 4. Offline tools | `rmap list`, `pcap`, `dry-run`, `classify`, `blockrate` | probes → packets; saved output → fingerprints, block rates |
 
 ```
-            Part 2: rmap scan
+Part 2: rmap scan
  targets ──▶ selected probes, 5 samples each ──▶ replies ──▶ TCP-wins, exclusions ──▶ fingerprint
-            Part 3: rmap ttl
+Part 3: rmap ttl
  targets ──▶ each probe at TTL 1 … N+2 ──▶ per-hop replies ──▶ verdict per probe ──▶ block rate per probe
 ```
 
