@@ -98,3 +98,33 @@ func TestParseRouteAndARP(t *testing.T) {
 		t.Errorf("unknown IP gave %q", m)
 	}
 }
+
+// -ttl-probes: a built-in set, a file, or a comma-separated list; never the control probe.
+func TestResolveTTLProbes(t *testing.T) {
+	set, err := resolveTTLProbes("port33533")
+	if err != nil || len(set) != 22 {
+		t.Fatalf("port33533 -> %d IDs, %v; want 22", len(set), err)
+	}
+	f := filepath.Join(t.TempDir(), "mine.txt")
+	os.WriteFile(f, []byte("# my probes\nF0.canonical_syn\nF3.4.flags_0x03_fin_syn\n\nF6.1.lequal_rlong\n"), 0o644)
+	got, _ := resolveTTLProbes(f)
+	if !reflect.DeepEqual(got, []string{"F3.4.flags_0x03_fin_syn", "F6.1.lequal_rlong"}) {
+		t.Errorf("file -> %v", got)
+	}
+	got, _ = resolveTTLProbes(" F3.4.flags_0x03_fin_syn , F0.canonical_syn,F6.1.lequal_rlong ")
+	if !reflect.DeepEqual(got, []string{"F3.4.flags_0x03_fin_syn", "F6.1.lequal_rlong"}) {
+		t.Errorf("comma list -> %v", got)
+	}
+}
+
+// A probe list without the control probe gets it first; one with it is kept as is.
+func TestWithControl(t *testing.T) {
+	got, added := withControl([]string{"F3.6.all_ecn_bits"})
+	if !added || !reflect.DeepEqual(got, []string{baselineProbe, "F3.6.all_ecn_bits"}) {
+		t.Errorf("without control -> %v %v", got, added)
+	}
+	in := []string{"F3.6.all_ecn_bits", baselineProbe}
+	if got, added := withControl(in); added || !reflect.DeepEqual(got, in) {
+		t.Errorf("with control -> %v %v", got, added)
+	}
+}

@@ -159,7 +159,9 @@ func main() {
 		ttlDir = flag.String("ttl-dir", "",
 			"In -ttl-attribution mode, write one <ip>.csv per target: a hops×probes matrix (each probe = response+details columns). Implies -full-sweep. Empty = off.")
 		ttlProbes = flag.String("ttl-probes", "",
-			"In -ttl-attribution mode, sweep only these comma-separated probe IDs (e.g. F5.1.count_4,F3.4.flags_0x03_fin_syn). Empty = every probe. The F0 baseline is always swept.")
+			"In -ttl-attribution mode, sweep only these probes: a built-in set (port33533, top20ports), a file of "+
+				"probe IDs, or IDs separated by commas (e.g. F5.1.count_4,F3.4.flags_0x03_fin_syn). Empty = every probe. "+
+				"The F0 baseline is always swept.")
 		ttlSkipFams = flag.String("ttl-skip-families", "",
 			"In -ttl-attribution mode, skip every probe whose ID starts with one of "+
 				"these comma-separated prefixes (e.g. F2.,F1.1). Measured on 2,393 "+
@@ -237,19 +239,13 @@ func main() {
 		*probeList = defaultScanSet(*targetsFile)
 		fmt.Fprintf(os.Stderr, "[+] probe set %s: the paper's 22 fingerprint probes (-probe-list all sends every probe)\n", *probeList)
 	}
-	// -ttl-probes may name a built-in set too.
-	if f, ok := builtinSets[*ttlProbes]; ok {
-		ids, err := readIDList(*ttlProbes)
+	// -ttl-probes: a built-in set, a file of probe IDs, or IDs separated by commas.
+	if *ttlProbes != "" {
+		ids, err := resolveTTLProbes(*ttlProbes)
 		if err != nil {
-			die("-ttl-probes %s: %v", f, err)
+			die("-ttl-probes %s: %v", *ttlProbes, err)
 		}
-		var keep []string
-		for _, id := range ids {
-			if id != baselineProbe {
-				keep = append(keep, id)
-			}
-		}
-		*ttlProbes = strings.Join(keep, ",")
+		*ttlProbes = strings.Join(ids, ",")
 	}
 	// rmap ttl always keeps the per-hop output, which the block rate is computed from.
 	if mode == "ttl" && *ttlHops == "" && *ttlPerIP == "" {
@@ -270,6 +266,10 @@ func main() {
 		if err != nil {
 			die("read -probe-list %s: %v (built-in sets: %s, all)", *probeList, err, builtinSetNames())
 		}
+		if w, added := withControl(want); added {
+			want = w
+			fmt.Fprintf(os.Stderr, "[+] -probe-list: added the control probe %s\n", baselineProbe)
+		}
 		filtered, kept, missing := lib.FilterByIDs(want)
 		if len(missing) > 0 {
 			die("-probe-list: %d of %d IDs not in the library, e.g. %v.\n"+
@@ -278,6 +278,21 @@ func main() {
 		}
 		lib = filtered
 		fmt.Fprintf(os.Stderr, "[+] -probe-list %s → %d probes\n", *probeList, kept)
+	}
+
+	// Every -ttl-probes ID must be in the library; an unknown one would
+	// silently measure fewer probes than asked for.
+	if *ttlAttribution && *ttlProbes != "" {
+		var missing []string
+		for _, id := range strings.Split(*ttlProbes, ",") {
+			if _, _, ok := lib.Lookup(id); !ok {
+				missing = append(missing, id)
+			}
+		}
+		if len(missing) > 0 {
+			die("-ttl-probes: %d IDs are not in the library, e.g. %v (rmap list shows every ID)",
+				len(missing), missing[:min(3, len(missing))])
+		}
 	}
 
 	// -family scopes every downstream mode to a single family (or a

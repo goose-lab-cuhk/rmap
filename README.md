@@ -66,8 +66,8 @@ On a Linux host, as root:
 git clone https://github.com/goose-lab-cuhk/rmap.git
 cd rmap/rmap
 go build -o rmap .
-sudo ./rmap scan -targets targets.txt                          # fingerprints
-sudo ./rmap ttl  -targets targets.txt -ttl-probes port33533    # block rates of the 22 probes
+sudo ./rmap scan -targets targets.txt                          # fingerprints, with the paper's 22 probes
+sudo ./rmap ttl  -targets targets.txt -ttl-probes port33533    # block rates of those 22 probes
 ```
 
 `targets.txt` lists one IPv4 address per line. Defaults:
@@ -79,6 +79,37 @@ sudo ./rmap ttl  -targets targets.txt -ttl-probes port33533    # block rates of 
 The scan writes `targets.final.csv` (the replies) and
 `targets.fingerprints.tsv` (one fingerprint per IP). The sweep writes
 `block_rate.csv`.
+
+In the second command, `port33533` is the name of the paper's built-in set of
+22 probes. Without `-ttl-probes`, `rmap ttl` sweeps all 508 test probes. Which
+probes and which port to use is always your choice; see the next section.
+
+## Choosing probes and ports
+
+Both modes use the paper's probes and ports unless you name your own:
+
+| | `rmap scan` | `rmap ttl` |
+|---|---|---|
+| **probes** | `-probe-list`: a built-in set (`port33533`, `top20ports`), `all`, or a file of probe IDs. Default: `port33533`, or `top20ports` when target lines give ports | `-ttl-probes`: a built-in set, a file of probe IDs, or IDs separated by commas. Default: every probe |
+| **port** | `-port N` for every target (default 33533), or `ip:port` on a target's line for that target | `-port N` for every target (default 23000) |
+
+- **Probe files.** A probe file lists one probe ID per line; `#` lines are
+  comments. `rmap list` prints every ID in the library.
+- **The control probe.** rmap adds the control probe `F0.canonical_syn` to any
+  list that lacks it. A scan needs it for the exclusions; `ttl` always sweeps
+  it first.
+- **Mistyped IDs.** An ID that is not in the library stops the run, so a typo
+  cannot quietly measure fewer probes.
+
+```bash
+./rmap list > my_probes.txt                       # every probe ID; keep the lines you want
+sudo ./rmap scan -targets targets.txt -probe-list my_probes.txt -port 44444
+sudo ./rmap ttl  -targets targets.txt -ttl-probes F3.4.flags_0x03_fin_syn,F6.1.lequal_rlong -port 33533
+```
+
+With your own list, a scan's fingerprint covers your probes, in list order. A
+signature table only matches fingerprints taken over the same probes in the
+same order.
 
 ## Build
 
@@ -201,7 +232,7 @@ Every flag below is optional; the defaults are the paper's settings.
 
 | flag | default | meaning |
 |---|---|---|
-| `-probe-list` | `port33533` (`top20ports` when targets give ports) | a built-in set, `all`, or a file of probe IDs; also the fingerprint's probes and bit order |
+| `-probe-list` | `port33533` (`top20ports` when targets give ports) | a built-in set, `all`, or a file of probe IDs (the control probe is added); also the fingerprint's probes and bit order |
 | `-samples` | 5 | sends per probe per target |
 | `-port` | 33533 | destination port of targets without their own |
 | `-timeout`, `-testdelay`, `-fragdelay` | 3000, 100, 200 ms | reply timeout, gap between sends to a target, gap between a probe's packets |
@@ -256,8 +287,10 @@ For each target:
 sudo ./rmap ttl -targets targets.txt -ttl-probes port33533 -local YOUR_NETWORKS
 ```
 
-`-ttl-probes` takes a built-in set, or a comma-separated list of probe IDs.
-Without it, every probe of the library is swept, which takes far longer.
+`-ttl-probes` takes a built-in set, a file of probe IDs, or IDs separated by
+commas, and `-port` sets the destination port (see *Choosing probes and ports*).
+Without `-ttl-probes`, every probe of the library is swept, which takes far
+longer.
 
 ### Outputs
 
@@ -274,7 +307,7 @@ Every flag below is optional; the defaults are the paper's settings.
 
 | flag | default | meaning |
 |---|---|---|
-| `-ttl-probes` | every probe | a built-in set or a comma-separated list; the control probe is always swept |
+| `-ttl-probes` | every probe | a built-in set, a file of probe IDs, or IDs separated by commas; the control probe is always swept |
 | `-port` | 23000 | destination port, a closed port |
 | `-max-hops` | 40 | highest TTL |
 | `-ttl-reach-first`, `-ttl-reach-samples`, `-ttl-reach-ttl` | on, 3, 64 | try each probe at a normal TTL first (`-ttl-reach-first=false` to turn off) |

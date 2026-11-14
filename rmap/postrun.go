@@ -25,21 +25,8 @@ func afterScan(probeList, fpOut, sigPath, csvPath string) {
 		fmt.Fprintln(os.Stderr, "[*] fingerprints: skipped (they are taken over a probe set: -probe-list port33533, top20ports or a file)")
 		return
 	}
-	ids, err := readIDList(probeList)
-	if err != nil {
-		fmt.Fprintln(os.Stderr, "[!] fingerprints:", err)
-		return
-	}
-	hasControl := false
-	for _, id := range ids {
-		if id == baselineProbe {
-			hasControl = true
-		}
-	}
-	if !hasControl {
-		fmt.Fprintf(os.Stderr, "[*] fingerprints: skipped (%s does not list %s, which decides the exclusions)\n", probeList, baselineProbe)
-		return
-	}
+	// The control probe, which decides the exclusions, is always sent: rmap
+	// adds it to any probe list that lacks it.
 	if fpOut == "" {
 		fpOut = strings.TrimSuffix(strings.TrimSuffix(csvPath, ".csv"), ".final") + ".fingerprints.tsv"
 	}
