@@ -34,7 +34,7 @@ rmap is one Go program with two measurement modes, built on one probe library.
 
 | Part | Command | Input → output |
 |---|---|---|
-| 1. Probes | `rmap/probes/`, `rmap/probesets/` | the probe library and the paper's probe sets |
+| 1. Probes | built in (`rmap/probes/`, `rmap/probesets/`) | the probe library and the paper's probe sets |
 | 2. Fingerprints | `rmap scan` | targets → replies → one fingerprint per IP → vendor |
 | 3. Path survivability | `rmap ttl` | targets → per-hop replies → a verdict per probe → block rate per probe |
 | 4. Offline tools | `rmap list`, `pcap`, `dry-run`, `classify`, `blockrate` | probes → packets; saved output → fingerprints, block rates |
@@ -58,13 +58,34 @@ remote hosts:
 A fingerprint describes a router as seen from one vantage point, and a
 signature table reflects the routers it was built from.
 
+## Quick start
+
+On a Linux host, as root:
+
+```bash
+git clone https://github.com/goose-lab-cuhk/rmap.git
+cd rmap/rmap
+go build -o rmap .
+sudo ./rmap scan -targets targets.txt                          # fingerprints
+sudo ./rmap ttl  -targets targets.txt -ttl-probes port33533    # block rates of the 22 probes
+```
+
+`targets.txt` lists one IPv4 address per line. Defaults:
+- **Built in:** the probe library, the paper's probe sets and the paper's
+  settings.
+- **Detected:** the network interface, its address and MAC, and the gateway's
+  MAC, from the default route.
+
+The scan writes `targets.final.csv` (the replies) and
+`targets.fingerprints.tsv` (one fingerprint per IP). The sweep writes
+`block_rate.csv`.
+
 ## Build
 
-Requirements: Go 1.25 or newer. Sending (`scan`, `ttl`) needs Linux, for raw
-`AF_PACKET` sockets, and root. The other modes run on any OS.
-
-The code is in `rmap/`. Build it there. Every command in this README also runs
-from `rmap/`, where rmap finds its probe library (`probes/`) by default.
+Requirements:
+- Go 1.25 or newer.
+- Sending (`scan`, `ttl`) needs Linux, for raw `AF_PACKET` sockets, and root.
+  The other modes run on any OS.
 
 ```bash
 cd rmap
@@ -73,8 +94,9 @@ GOOS=linux GOARCH=amd64 CGO_ENABLED=0 go build -trimpath -o rmap .      # a Linu
 go test ./...
 ```
 
-`rmap help` lists every mode and flag; `rmap MODE -h` lists the flags of
-`classify` and `blockrate`.
+The binary carries the probe library and the probe sets. You can copy it alone
+to a measurement host and run it from any directory. `rmap help` lists every
+mode and flag; `rmap classify -h` and `rmap blockrate -h` list theirs.
 
 ## Part 1: The probes
 
@@ -96,23 +118,27 @@ go test ./...
 - **Names.** A probe is named `F<family>.<variant>`, e.g.
   `F3.4.flags_0x03_fin_syn` (TCP flags FIN+SYN) or `F6.1.lequal_rlong`
   (two overlapping fragments).
-- **YAML.** `rmap/probes/` holds one file per family. Each probe lists the actions
-  that turn the control SYN into it (modify, corrupt, drop, duplicate, insert,
-  split, overlap). rmap's packet builder turns those actions into bytes.
-- **Probe sets.** A scan normally sends a selection, not the whole library.
-  `rmap/probesets/` holds the two sets of 22 fingerprint probes the paper selected,
-  plus the control probe, in rank order. That order is also the fingerprint's
-  bit order.
-  - `top20ports_22.txt`: each target probed at its own answering port.
-  - `port33533_22.txt`: every target probed at closed port 33533.
+- **YAML.** `rmap/probes/` holds one file per family. Each probe lists the
+  actions that turn the control SYN into it (modify, corrupt, drop, duplicate,
+  insert, split, overlap). The files are built into the binary; `-probes DIR`
+  loads another copy, for example one you changed.
+- **Probe sets.** A scan sends a selection, not the whole library. The paper's
+  two sets of 22 fingerprint probes are built in. Each lists the control probe
+  and the 22 in rank order, which is also the fingerprint's bit order. Their
+  files are in `rmap/probesets/`.
+  - `port33533`: every target probed at closed port 33533.
+  - `top20ports`: each target probed at its own answering port.
+
+  Use a set with `-probe-list NAME`, or give a file of probe IDs.
+  `-probe-list all` sends every probe.
 
 ## Part 2: Fingerprints (`rmap scan`)
 
 ### How it works
 
-- **Samples.** Each selected probe is sent `-samples` times to each target (the
-  paper uses 5), spaced by `-testdelay`. Every send uses a fresh source port,
-  so a reply belongs to exactly one send.
+- **Samples.** Each selected probe is sent 5 times to each target (`-samples`),
+  spaced by `-testdelay`. Every send uses a fresh source port, so a reply
+  belongs to exactly one send.
 - **Replies.**
   - A TCP reply is recorded by its flags (`RST-ACK`, `SYN-ACK`, …); a reply
     from another port than the probed one is marked `(DNAT)`.
@@ -129,7 +155,7 @@ go test ./...
     count.
   - `ICMP on the 22`: an ICMP value on any fingerprint probe.
   - `all silent`: every fingerprint probe is silent.
-- **Fingerprint.** One digit per probe of the probe list, in list order:
+- **Fingerprint.** One digit per probe of the probe set, in set order:
   `0` = reply, `1` = silent.
 - **Vendor.** With `-signatures`, the vendor of the signature whose fingerprint
   equals the IP's, or `unknown`.
@@ -142,47 +168,51 @@ go test ./...
 ### Run
 
 ```bash
-sudo ./rmap scan -probes probes -probe-list probesets/top20ports_22.txt -targets targets.txt \
-  -samples 5 -port 33533 -workers 3000 -pps 20000 -portbase 40000 -portend 60000 \
-  -timeout 3000 -testdelay 100 -fragdelay 200 -late-wait 120 \
-  -src SRC_IP -iface IFACE -srcmac SRC_MAC -gwmac GW_MAC \
-  -out run.out -final-csv run.final.csv [-signatures signatures.tsv]
+sudo ./rmap scan -targets targets.txt [-signatures signatures.tsv]
 ```
 
 Targets are one per line; `#` lines and blank lines are ignored:
 
 ```
-192.0.2.10                 # probed at -port
+192.0.2.10                 # probed at port 33533 (-port)
 192.0.2.11,cisco           # with a label, copied into the output
 192.0.2.12:179,juniper     # probed at its own port, here 179
 ```
 
+The probe set follows from the targets: `port33533` when no line gives a port,
+`top20ports` when lines do. For a large target list, raise the parallelism,
+e.g. `-workers 3000 -pps 20000` as in the paper.
+
 ### Outputs
 
+The names come from the targets file (`-out` and `-final-csv` rename them):
+
 ```
-run.out                  the replies, streamed during the run
-run.out.db               SQLite, used to match ICMP errors that arrive late
-run.final.csv            the replies with late ICMP errors merged:
-                         ip, label, then one column per probe, samples joined by '|'
-run.fingerprints.tsv     ip, label, status, fingerprint, vendor (written at the end of a run with -probe-list)
+targets.out                 the replies, streamed during the run
+targets.out.db              SQLite, used to match ICMP errors that arrive late
+targets.final.csv           the replies with late ICMP errors merged:
+                            ip, label, then one column per probe, samples joined by '|'
+targets.fingerprints.tsv    ip, label, status, fingerprint, vendor
 ```
 
 ### Settings
 
+Every flag below is optional; the defaults are the paper's settings.
+
 | flag | default | meaning |
 |---|---|---|
-| `-probe-list` | all probes | the probes to send, one ID per line; also the fingerprint's probes and bit order |
-| `-samples` | 1 | sends per probe per target |
-| `-port` | 80 | destination port of targets without their own |
-| `-timeout`, `-testdelay`, `-fragdelay` | 3000, 100, 5 ms | reply timeout, gap between sends to a target, gap between a probe's packets |
-| `-late-wait` | 60 s | wait for late ICMP errors after the last send |
+| `-probe-list` | `port33533` (`top20ports` when targets give ports) | a built-in set, `all`, or a file of probe IDs; also the fingerprint's probes and bit order |
+| `-samples` | 5 | sends per probe per target |
+| `-port` | 33533 | destination port of targets without their own |
+| `-timeout`, `-testdelay`, `-fragdelay` | 3000, 100, 200 ms | reply timeout, gap between sends to a target, gap between a probe's packets |
+| `-late-wait` | 120 s | wait for late ICMP errors after the last send |
 | `-workers`, `-pps` | 10, unlimited | targets in parallel, packets per second |
 | `-portbase`, `-portend` | 40000, 50000 | source-port range |
-| `-signatures`, `-fingerprints` | none, `<name>.fingerprints.tsv` | signature table; fingerprint output (`none` = skip) |
-| `-src`, `-iface`, `-srcmac`, `-gwmac` | | the sending interface, its address and MAC, the gateway's MAC |
+| `-signatures`, `-fingerprints` | none, `<targets>.fingerprints.tsv` | signature table; fingerprint output (`none` = skip) |
+| `-iface`, `-src`, `-srcmac`, `-gwmac` | detected | the sending interface, its address and MAC, the gateway's MAC |
 
 On saved output, the same last step:
-`rmap classify -probe-list P.txt [-signatures S.tsv] -o out.tsv run.final.csv [more.csv ...]`.
+`rmap classify -probe-list port33533 [-signatures S.tsv] -o out.tsv targets.final.csv [more.csv ...]`.
 
 ## Part 3: Path survivability (`rmap ttl`)
 
@@ -193,9 +223,8 @@ For each target:
 - **Path.** The control probe is sent at TTL 1, 2, … over one fixed flow, so
   that every send takes the same path. This maps which router answers at each
   hop, and gives N, the hop at which the target answers.
-- **Reached first.** With `-ttl-reach-first`, each test probe is first sent at
-  a normal TTL. If the target answers with TCP, the probe reached it and needs
-  no sweep.
+- **Reached first.** Each test probe is first sent at a normal TTL. If the
+  target answers with TCP, the probe reached it and needs no sweep.
 - **Sweep.** Otherwise the probe is sent at TTL 1 … N+2, three times per TTL,
   and each send carries its own IP ID. ICMP time-exceeded replies are matched
   to the exact send through the IP ID they quote, and TCP replies through the
@@ -224,39 +253,41 @@ For each target:
 ### Run
 
 ```bash
-sudo ./rmap ttl -probes probes -targets targets.txt -ttl-probes ID,ID,... \
-  -port 23000 -workers 2000 -pps 9000 -timeout 3000 -max-hops 40 -frag-wait 120000 \
-  -ttl-skip-above-n 30 -ttl-reach-first -full-sweep \
-  -ttl-out verdicts.csv -ttl-hops hops.csv -ttl-sendlog sends.csv \
-  -local VANTAGE_NETS -src SRC_IP -iface IFACE -srcmac SRC_MAC -gwmac GW_MAC
+sudo ./rmap ttl -targets targets.txt -ttl-probes port33533 -local YOUR_NETWORKS
 ```
+
+`-ttl-probes` takes a built-in set, or a comma-separated list of probe IDs.
+Without it, every probe of the library is swept, which takes far longer.
 
 ### Outputs
 
 ```
-verdicts.csv      ip, label, probe, verdict, decided_hop, hop_ip, baseline_N, detail
-hops.csv          one row per TTL: hop IP, response, class and IP ID of each of the three samples
-sends.csv         every send: ip, probe, ttl, ipid, sport, ipid2, seq, ack
-block_rate.csv    one row per probe: targets, blocked, block_rate, the kinds of block,
-                  the most common blocking router (written at the end, beside verdicts.csv)
+ttl_attribution.csv   ip, label, probe, verdict, decided_hop, hop_ip, baseline_N, detail
+ttl_hops.csv          one row per TTL: hop IP, response, class and IP ID of each of the three samples
+block_rate.csv        one row per probe: targets, blocked, block_rate, the kinds of block,
+                      the most common blocking router (written at the end)
 ```
 
 ### Settings
 
+Every flag below is optional; the defaults are the paper's settings.
+
 | flag | default | meaning |
 |---|---|---|
-| `-ttl-probes` | every probe | the test probes to sweep; the control probe is always swept |
-| `-max-hops` | 20 | highest TTL |
-| `-ttl-reach-first`, `-ttl-reach-samples`, `-ttl-reach-ttl` | off, 3, 64 | try each probe at a normal TTL first |
-| `-full-sweep` | off | sweep every probe, also those transparent at N+2 |
-| `-ttl-skip-above-n` | no limit | skip targets more than this many hops away |
+| `-ttl-probes` | every probe | a built-in set or a comma-separated list; the control probe is always swept |
+| `-port` | 23000 | destination port, a closed port |
+| `-max-hops` | 40 | highest TTL |
+| `-ttl-reach-first`, `-ttl-reach-samples`, `-ttl-reach-ttl` | on, 3, 64 | try each probe at a normal TTL first (`-ttl-reach-first=false` to turn off) |
+| `-full-sweep` | on | sweep every probe, also those transparent at N+2 |
+| `-ttl-skip-above-n` | 30 | skip targets more than this many hops away |
 | `-frag-wait` | 120000 ms | wait for late reassembly errors of fragment probes after the last send |
-| `-ttl-out`, `-ttl-hops`, `-ttl-sendlog` | `ttl_attribution.csv`, `ttl_hops.csv`, none | the three outputs above |
+| `-ttl-out`, `-ttl-hops`, `-ttl-sendlog` | `ttl_attribution.csv`, `ttl_hops.csv`, none | the outputs above; `-ttl-sendlog` also logs every send |
 | `-block-rate`, `-local` | `block_rate.csv`, none | block-rate output (`none` = skip); the vantage's own networks and routers |
+| `-iface`, `-src`, `-srcmac`, `-gwmac` | detected | as in `rmap scan` |
 
 On saved output, the same last step, with every option of the rule:
-`rmap blockrate -local VANTAGE_NETS -o block_rate.csv hops.csv` (or a directory
-of `<target>/hops.csv` files).
+`rmap blockrate -local YOUR_NETWORKS -o block_rate.csv ttl_hops.csv` (or a
+directory of `<target>/hops.csv` files).
 
 The two modes put different headers on the wire:
 
@@ -272,20 +303,24 @@ These need no root and run on any OS. The bytes they build are exactly what a
 Linux send puts on the wire.
 
 ```bash
-./rmap list -probes probes                         # the 509 probe IDs
-./rmap pcap pcaps/ -probes probes                  # every probe, one pcap per family
-./rmap dry-run -probes probes -probe F6.1.lequal_rlong      # one probe, hex-dumped
+./rmap list                                   # the 509 probe IDs
+./rmap list -probe-list top20ports            # the IDs of one probe set
+./rmap pcap pcaps/                            # every probe, one pcap per family
+./rmap dry-run -probe F6.1.lequal_rlong       # one probe, hex-dumped
 ```
 
 ## Host setup (Linux)
 
-- **Identity flags:** `ip addr show IFACE` gives `-src` and `-srcmac`.
-  `ip route | grep default` gives the gateway, and `arp -n GATEWAY` gives its
-  MAC (`-gwmac`).
-- **Kernel RSTs (optional):** the kernel answers replies that reach the probing
+- **Network settings.** rmap reads the default route: its interface (`-iface`),
+  that interface's IPv4 address (`-src`) and MAC (`-srcmac`), and the gateway's
+  MAC from the ARP table (`-gwmac`). It prints what it found. Pass any of the
+  four to override it; for example, give `-iface` to send on another
+  interface. If the gateway is not in the ARP table yet, rmap sends it one UDP
+  datagram so the kernel resolves it.
+- **Kernel RSTs (optional).** The kernel answers replies that reach the probing
   source ports with RSTs of its own. To stop that, match this rule's range to
   `-portbase`/`-portend`:
-  `sudo iptables -A OUTPUT -p tcp --tcp-flags RST RST --sport 40000:60000 -j DROP`.
+  `sudo iptables -A OUTPUT -p tcp --tcp-flags RST RST --sport 40000:50000 -j DROP`.
   Probes are injected below the `OUTPUT` chain, so the rule drops only the
   kernel's RSTs.
 
@@ -294,13 +329,15 @@ Linux send puts on the wire.
 ```
 README.md                   this file
 LICENSE                     MIT
-rmap/                       the code: build and run from here
-  main.go, modes.go         command line and modes
+rmap/                       the code: build here
+  main.go, modes.go         command line, modes and their defaults
   engine.go                 rmap scan: workers, sends, late-ICMP merge
   ttl_attribution.go        rmap ttl: path, sweep, verdicts
   classify.go               TCP-wins, exclusions, fingerprints, signature lookup
   blockrate.go              block rate per probe
   postrun.go                what scan and ttl compute at the end of a run
+  embedded.go               the built-in probe library and probe sets
+  netdetect*.go             network settings from the default route
   target.go                 target files
   probe/                    probe loader, packet builder, raw sockets, reply matching, SQLite
   probes/                   the probe library: 509 probes, one YAML file per family

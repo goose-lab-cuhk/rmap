@@ -13,8 +13,10 @@ func TestSplitMode(t *testing.T) {
 		mode string
 		out  []string
 	}{
-		{[]string{"scan", "-targets", "t.txt", "-samples", "5"}, "scan", []string{"-targets", "t.txt", "-samples", "5"}},
-		{[]string{"ttl", "-targets", "t.txt"}, "ttl", []string{"-ttl-attribution", "-targets", "t.txt"}},
+		{[]string{"scan", "-targets", "t.txt", "-samples", "3"}, "scan",
+			append(append([]string{}, scanDefaults...), "-targets", "t.txt", "-samples", "3")},
+		{[]string{"ttl", "-targets", "t.txt"}, "ttl",
+			append(append([]string{"-ttl-attribution"}, ttlDefaults...), "-targets", "t.txt")},
 		{[]string{"list", "-family", "F3.4"}, "list", []string{"-list", "-family", "F3.4"}},
 		{[]string{"pcap", "out", "-port", "179"}, "pcap", []string{"-pcap-dir", "out", "-port", "179"}},
 		{[]string{"pcap", "-pcap-dir", "out"}, "pcap", []string{"-pcap-dir", "out"}},

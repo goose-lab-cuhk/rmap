@@ -27,12 +27,17 @@ const modeHelp = `rmap: router vendor fingerprinting with ambiguous TCP/IP probe
 Usage: rmap <mode> [flags]
 
 Modes:
-  scan      send the selected probes to each target and record the replies
-            (the fingerprint measurement), e.g.
-            rmap scan -targets T.txt -probe-list P.txt -samples 5 -port 33533 -src IP -srcmac MAC -gwmac MAC -iface IF
-  ttl       path survivability: sweep each probe at increasing TTL and decide
-            whether it reaches the target or is dropped on the path, e.g.
-            rmap ttl -targets T.txt -ttl-probes ID,ID -port 33533 -src IP -srcmac MAC -gwmac MAC -iface IF
+  scan      send the paper's 22 fingerprint probes to each target, record the
+            replies, and write each IP's fingerprint:
+              sudo rmap scan -targets targets.txt
+            defaults: probe set port33533 (top20ports when target lines give a
+            port), 5 samples, port 33533, -fragdelay 200, -late-wait 120
+  ttl       path survivability: sweep each probe at increasing TTL, decide
+            whether it reaches the target or is dropped on the path, and write
+            each probe's block rate:
+              sudo rmap ttl -targets targets.txt [-ttl-probes port33533]
+            defaults: every probe, port 23000, -max-hops 40,
+            -ttl-skip-above-n 30, -ttl-reach-first, -full-sweep
   list      print the IDs of the loaded probes
   pcap DIR  write every probe to DIR as one pcap per family, without sending
   dry-run   build one probe (-probe ID) and hex-dump its packets, without sending
@@ -43,7 +48,8 @@ Analysis (offline; each has its own flags, see "rmap MODE -h"):
   blockrate         ttl per-hop output -> block rate (1 - survivability) per probe
 
 Targets: one per line, "ip", "ip,label" or "ip:port,label" (a line without a
-port uses -port). Sending (scan, ttl) needs Linux and root.
+port uses -port). Sending (scan, ttl) needs Linux and root; the interface, its
+address and MAC and the gateway's MAC are detected from the default route.
 The older spelling without a mode word (-targets for a scan, -ttl-attribution,
 -list, -pcap-dir, -dry-run) still works and runs the same code.
 
@@ -55,6 +61,15 @@ func usage() {
 	flag.PrintDefaults()
 }
 
+// The paper's settings, the defaults of `rmap scan` and `rmap ttl`. They are
+// put before the user's flags, so any flag the user gives wins. (Without a
+// mode word the flags keep their built-in defaults.) rmap scan also picks the
+// paper's probe set when no -probe-list is given (main.go).
+var (
+	scanDefaults = []string{"-samples", "5", "-port", "33533", "-fragdelay", "200", "-late-wait", "120"}
+	ttlDefaults  = []string{"-port", "23000", "-max-hops", "40", "-ttl-skip-above-n", "30", "-ttl-reach-first", "-full-sweep"}
+)
+
 // splitMode removes a leading mode word from args and returns the mode plus
 // the arguments to parse, with the mode's selecting flag prepended. Without a
 // mode word it returns ("", args) unchanged.
@@ -65,9 +80,9 @@ func splitMode(args []string) (string, []string) {
 	rest := args[1:]
 	switch args[0] {
 	case "scan":
-		return "scan", rest
+		return "scan", append(append([]string{}, scanDefaults...), rest...)
 	case "ttl":
-		return "ttl", append([]string{"-ttl-attribution"}, rest...)
+		return "ttl", append(append([]string{"-ttl-attribution"}, ttlDefaults...), rest...)
 	case "list":
 		return "list", append([]string{"-list"}, rest...)
 	case "dry-run":

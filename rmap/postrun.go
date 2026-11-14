@@ -21,8 +21,8 @@ func afterScan(probeList, fpOut, sigPath, csvPath string) {
 	if fpOut == "none" {
 		return
 	}
-	if probeList == "" {
-		fmt.Fprintln(os.Stderr, "[*] fingerprints: skipped (no -probe-list; the fingerprint is taken over the probe list's probes)")
+	if probeList == "" || probeList == "all" {
+		fmt.Fprintln(os.Stderr, "[*] fingerprints: skipped (they are taken over a probe set: -probe-list port33533, top20ports or a file)")
 		return
 	}
 	ids, err := readIDList(probeList)

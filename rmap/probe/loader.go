@@ -2,6 +2,7 @@ package probe
 
 import (
 	"fmt"
+	"io/fs"
 	"os"
 	"path/filepath"
 	"sort"
@@ -29,7 +30,13 @@ type Library struct {
 // Each probe ID inside a file is expected to be "<Family>.<probeName>"
 // (e.g. "F3.4.flags_0x00_null"). Duplicate IDs are an error.
 func LoadDir(dir string) (*Library, error) {
-	entries, err := os.ReadDir(dir)
+	return LoadFS(os.DirFS(dir), dir)
+}
+
+// LoadFS is LoadDir over any file system, such as the library compiled into
+// the binary; dir names it in messages and in the probe-to-file index.
+func LoadFS(fsys fs.FS, dir string) (*Library, error) {
+	entries, err := fs.ReadDir(fsys, ".")
 	if err != nil {
 		return nil, fmt.Errorf("read probe dir %s: %w", dir, err)
 	}
@@ -51,7 +58,7 @@ func LoadDir(dir string) (*Library, error) {
 
 	for _, name := range names {
 		full := filepath.Join(dir, name)
-		raw, err := os.ReadFile(full)
+		raw, err := fs.ReadFile(fsys, name)
 		if err != nil {
 			return nil, fmt.Errorf("read %s: %w", full, err)
 		}

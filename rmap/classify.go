@@ -20,6 +20,7 @@ package main
 
 import (
 	"bufio"
+	"bytes"
 	"encoding/csv"
 	"errors"
 	"flag"
@@ -73,14 +74,25 @@ func controlAnswered(cell string) bool {
 }
 
 // readIDList reads probe IDs, one per line; '#' lines and blank lines are skipped.
+// path may also name a built-in probe set (embedded.go).
 func readIDList(path string) ([]string, error) {
-	f, err := os.Open(path)
-	if err != nil {
-		return nil, err
+	var r io.Reader
+	if name, ok := builtinSets[path]; ok {
+		b, err := embeddedSets.ReadFile(name)
+		if err != nil {
+			return nil, err
+		}
+		r = bytes.NewReader(b)
+	} else {
+		f, err := os.Open(path)
+		if err != nil {
+			return nil, err
+		}
+		defer f.Close()
+		r = f
 	}
-	defer f.Close()
 	var ids []string
-	sc := bufio.NewScanner(f)
+	sc := bufio.NewScanner(r)
 	for sc.Scan() {
 		if ln := strings.TrimSpace(sc.Text()); ln != "" && !strings.HasPrefix(ln, "#") {
 			ids = append(ids, ln)
@@ -125,12 +137,12 @@ func readSignatures(path string) (map[string]string, error) {
 
 func runClassify(args []string) int {
 	fs := flag.NewFlagSet("classify", flag.ContinueOnError)
-	probeList := fs.String("probe-list", "", "probe IDs, one per line, in fingerprint (bit) order; a "+
-		baselineProbe+" line is skipped (the control probe is always "+baselineProbe+")")
+	probeList := fs.String("probe-list", "", "the fingerprint probes in bit order: a built-in set (port33533, top20ports) "+
+		"or a file of probe IDs, one per line; a "+baselineProbe+" line is skipped (the control probe is always "+baselineProbe+")")
 	sigPath := fs.String("signatures", "", "signature table: TSV with columns fingerprint and vendor (optional)")
 	outPath := fs.String("o", "-", "output TSV (- = stdout)")
 	fs.Usage = func() {
-		fmt.Fprintf(fs.Output(), "usage: rmap classify -probe-list FILE [-signatures FILE] [-o OUT.tsv] SCAN.final.csv [MORE.csv ...]\n\n"+
+		fmt.Fprintf(fs.Output(), "usage: rmap classify -probe-list SET|FILE [-signatures FILE] [-o OUT.tsv] SCAN.final.csv [MORE.csv ...]\n\n"+
 			"Writes ip, label, status, fingerprint, vendor for every row of the scan CSVs.\n\n")
 		fs.PrintDefaults()
 	}

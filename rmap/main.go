@@ -67,8 +67,8 @@ func main() {
 	flag.Usage = usage
 
 	var (
-		probesDir = flag.String("probes", "probes",
-			"Directory containing probegrammar YAML files (local copy; re-copy from ../probegrammar/probes after regenerating)")
+		probesDir = flag.String("probes", "",
+			"Directory of probe YAML files (default: the probe library built into rmap)")
 
 		// Single-probe / dry-run mode flags
 		probeID = flag.String("probe", "",
@@ -88,10 +88,10 @@ func main() {
 			"Restrict the run to one probe family: family id (F3.4), family name (tcp_flags), "+
 				"or region prefix (F4 = all F4.*). Applies to -list, -pcap-dir, -targets, and -target.")
 		probeList = flag.String("probe-list", "",
-			"File of probe IDs, one per line (# comments and blanks ignored). "+
-				"Restricts the run to exactly those probes. Unlike -family this "+
-				"selects individual probes, which is what a greedy selection "+
-				"produces; the run aborts if any listed ID is absent.")
+			"The probes to use: a built-in set (port33533, top20ports: the paper's 22 fingerprint "+
+				"probes), all, or a file of probe IDs, one per line (# comments and blanks ignored). "+
+				"rmap scan picks the paper's set when none is given. The run aborts if a listed ID "+
+				"is not in the library.")
 		familyCheck = flag.Bool("family-check", false,
 			"Smoke test: send ONE probe from each loaded family to -target and print a per-family "+
 				"result table (no CSV/DB). Combine with -family to scope the sweep.")
@@ -219,10 +219,11 @@ func main() {
 		// Common
 		dstPort  = flag.Int("port", 80, "Destination TCP port")
 		timeout  = flag.Int("timeout", 3000, "Response wait timeout (ms)")
-		srcAddr  = flag.String("src", "", "Local source IP")
-		srcMAC   = flag.String("srcmac", "", "Local source MAC")
-		gwMAC    = flag.String("gwmac", "", "Gateway MAC")
-		iface    = flag.String("iface", "eth0", "Network interface to bind")
+		srcAddr  = flag.String("src", "", "Local source IP (default: detected, see -iface)")
+		srcMAC   = flag.String("srcmac", "", "Local source MAC (default: detected, see -iface)")
+		gwMAC    = flag.String("gwmac", "", "Gateway MAC (default: detected, see -iface)")
+		iface    = flag.String("iface", "", "Network interface to send on (default: the interface of the default route; "+
+			"on Linux, -iface, -src, -srcmac and -gwmac left empty are detected from the default route)")
 		portBase = flag.Int("portbase", 40000, "Source-port range start")
 		portEnd  = flag.Int("portend", 50000, "Source-port range end (exclusive)")
 	)
@@ -231,30 +232,43 @@ func main() {
 		ttl: *ttlAttribution, list: *listIDs, dryRun: *dryRun,
 		pcapDir: *pcapDir, targets: *targetsFile, target: *target, probe: *probeID,
 	})
+	// rmap scan sends the paper's 22 fingerprint probes unless a list is named.
+	if mode == "scan" && !flagWasSet("probe-list") && *probeID == "" {
+		*probeList = defaultScanSet(*targetsFile)
+		fmt.Fprintf(os.Stderr, "[+] probe set %s: the paper's 22 fingerprint probes (-probe-list all sends every probe)\n", *probeList)
+	}
+	// -ttl-probes may name a built-in set too.
+	if f, ok := builtinSets[*ttlProbes]; ok {
+		ids, err := readIDList(*ttlProbes)
+		if err != nil {
+			die("-ttl-probes %s: %v", f, err)
+		}
+		var keep []string
+		for _, id := range ids {
+			if id != baselineProbe {
+				keep = append(keep, id)
+			}
+		}
+		*ttlProbes = strings.Join(keep, ",")
+	}
 	// rmap ttl always keeps the per-hop output, which the block rate is computed from.
 	if mode == "ttl" && *ttlHops == "" && *ttlPerIP == "" {
 		*ttlHops = filepath.Join(filepath.Dir(*ttlOut), "ttl_hops.csv")
 	}
 
 	// Load the probe library first — works without root, useful for -list.
-	lib, err := probe.LoadDir(*probesDir)
+	lib, libFrom, err := loadLibrary(*probesDir)
 	if err != nil {
 		die("load probes: %v", err)
 	}
-	fmt.Fprintf(os.Stderr, "[+] loaded %d probes from %s\n", lib.Count(), *probesDir)
+	fmt.Fprintf(os.Stderr, "[+] loaded %d probes from %s\n", lib.Count(), libFrom)
 
 	// -probe-list restricts to an explicit set of probe IDs. Applied before
 	// -family so the two compose: the list is filtered, then optionally scoped.
-	if *probeList != "" {
-		raw, err := os.ReadFile(*probeList)
+	if *probeList != "" && *probeList != "all" {
+		want, err := readIDList(*probeList)
 		if err != nil {
-			die("read -probe-list %s: %v", *probeList, err)
-		}
-		var want []string
-		for _, ln := range strings.Split(string(raw), "\n") {
-			if ln = strings.TrimSpace(ln); ln != "" && !strings.HasPrefix(ln, "#") {
-				want = append(want, ln)
-			}
+			die("read -probe-list %s: %v (built-in sets: %s, all)", *probeList, err, builtinSetNames())
 		}
 		filtered, kept, missing := lib.FilterByIDs(want)
 		if len(missing) > 0 {
@@ -346,8 +360,9 @@ func main() {
 	// elicits a response before committing to a full campaign. Scope it
 	// with -family (e.g. -family F4 -family-check sweeps the F4.* families).
 	if *familyCheck {
-		if *target == "" || *srcAddr == "" || *srcMAC == "" || *gwMAC == "" {
-			die("family-check requires -target, -src, -srcmac, -gwmac")
+		fillNetwork(iface, srcAddr, srcMAC, gwMAC)
+		if *target == "" || *iface == "" || *srcAddr == "" || *srcMAC == "" || *gwMAC == "" {
+			die("family-check requires -target, -iface, -src, -srcmac, -gwmac")
 		}
 		src := parseIP4(*srcAddr, "src")
 		dst := parseIP4(*target, "target")
@@ -410,8 +425,9 @@ func main() {
 	// -family, just that family's probes — against every target via the
 	// worker-pool engine.
 	if *targetsFile != "" || (*target != "" && *probeID == "") {
-		if *srcAddr == "" || *srcMAC == "" || *gwMAC == "" {
-			die("campaign mode requires -src, -srcmac, -gwmac")
+		fillNetwork(iface, srcAddr, srcMAC, gwMAC)
+		if *iface == "" || *srcAddr == "" || *srcMAC == "" || *gwMAC == "" {
+			die("sending needs -iface, -src, -srcmac and -gwmac (detected automatically on Linux from the default route)")
 		}
 		var targets []Target
 		if *targetsFile != "" {
@@ -593,8 +609,9 @@ func main() {
 		return
 	}
 
-	if *target == "" || *srcAddr == "" || *srcMAC == "" || *gwMAC == "" {
-		die("non-dry-run mode requires -target, -src, -srcmac, -gwmac")
+	fillNetwork(iface, srcAddr, srcMAC, gwMAC)
+	if *target == "" || *iface == "" || *srcAddr == "" || *srcMAC == "" || *gwMAC == "" {
+		die("non-dry-run mode requires -target, -iface, -src, -srcmac, -gwmac")
 	}
 
 	// Parse network identities.
