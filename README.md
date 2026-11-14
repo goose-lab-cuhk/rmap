@@ -195,17 +195,22 @@ mode and flag; `rmap classify -h` and `rmap blockrate -h` list theirs.
 sudo ./rmap scan -targets targets.txt
 ```
 
-Targets are one per line; `#` lines and blank lines are ignored:
+By default every target is probed at port 33533 (`-port N` changes it). To
+probe each router IP at a port of your choice, give a port list as the targets
+file, one `ip:port` per line:
 
 ```
-192.0.2.10                 # probed at port 33533 (-port)
-192.0.2.11,cisco           # with a label, copied into the output
-192.0.2.12:179,juniper     # probed at its own port, here 179
+192.0.2.10:22
+192.0.2.11:443
+192.0.2.12:8080
 ```
 
-The probe set follows from the targets: `port33533` when no line gives a port,
-`top20ports` when lines do. For a large target list, raise the parallelism,
-e.g. `-workers 3000 -pps 20000` as in the paper.
+```bash
+sudo ./rmap scan -targets ports.txt
+```
+
+For a large target list, raise the parallelism, e.g. `-workers 3000 -pps 20000`
+as in the paper.
 
 ### Outputs
 
