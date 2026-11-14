@@ -43,8 +43,7 @@ Modes:
   dry-run   build one probe (-probe ID) and hex-dump its packets, without sending
 
 Analysis (offline; each has its own flags, see "rmap MODE -h"):
-  classify          scan CSV -> per IP: TCP-wins cells, exclusions, fingerprint,
-                    vendor from a signature table
+  classify          scan CSV -> per IP: TCP-wins cells, exclusions, fingerprint
   blockrate         ttl per-hop output -> block rate (1 - survivability) per probe
 
 Targets: one per line, "ip", "ip,label" or "ip:port,label" (a line without a

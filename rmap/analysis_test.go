@@ -129,7 +129,7 @@ func TestBlockRateRule(t *testing.T) {
 	}
 }
 
-// Statuses, fingerprint order and vendor lookup on a small scan CSV.
+// Statuses and fingerprint order on a small scan CSV.
 func TestClassify(t *testing.T) {
 	dir := t.TempDir()
 	scan := filepath.Join(dir, "run.final.csv")
@@ -138,22 +138,20 @@ func TestClassify(t *testing.T) {
 		"192.0.2.2,,RST|RST,RST-ACK,RST-ACK\n"+ // control: bare RST only
 		"192.0.2.3,,SYN-ACK,ICMP:3/3,RST-ACK\n"+
 		"192.0.2.4,,RST-ACK,TIMEOUT,TIMEOUT\n"+
-		"192.0.2.5,,RST-ACK,RST-ACK,RST-ACK\n") // fp "00", no signature
+		"192.0.2.5,,RST-ACK,RST-ACK,RST-ACK\n") // fp "00"
 	list := filepath.Join(dir, "probes.txt")
 	writeFile(t, list, "# order = bit order\nF0.canonical_syn\nP1\nP2\n")
-	sig := filepath.Join(dir, "sig.tsv")
-	writeFile(t, sig, "fingerprint\tvendor\tsupport\n01\tcisco\t20\n")
 	out := filepath.Join(dir, "fp.tsv")
-	if err := classifyToFile(list, sig, out, []string{scan}); err != nil {
+	if err := classifyToFile(list, out, []string{scan}); err != nil {
 		t.Fatal(err)
 	}
 	raw, _ := os.ReadFile(out)
-	want := "ip\tlabel\tstatus\tfingerprint\tvendor\n" +
-		"192.0.2.1\tx\tfingerprintable\t01\tcisco\n" +
-		"192.0.2.2\t\tF0 not answered\t\t\n" +
-		"192.0.2.3\t\tICMP on the 2\t\t\n" +
-		"192.0.2.4\t\tall silent\t\t\n" +
-		"192.0.2.5\t\tfingerprintable\t00\tunknown\n"
+	want := "ip\tlabel\tstatus\tfingerprint\n" +
+		"192.0.2.1\tx\tfingerprintable\t01\n" +
+		"192.0.2.2\t\tF0 not answered\t\n" +
+		"192.0.2.3\t\tICMP on the 2\t\n" +
+		"192.0.2.4\t\tall silent\t\n" +
+		"192.0.2.5\t\tfingerprintable\t00\n"
 	if string(raw) != want {
 		t.Errorf("classify output:\n%s\nwant:\n%s", raw, want)
 	}

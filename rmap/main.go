@@ -208,9 +208,7 @@ func main() {
 		// Results computed at the end of a run (the functions behind rmap classify / rmap blockrate)
 		fpOut = flag.String("fingerprints", "",
 			"Scan: per-IP file written at the end of a run with -probe-list: ip, label, status (TCP-wins "+
-				"cells and the exclusions), fingerprint, vendor. Default <final CSV name>.fingerprints.tsv; none = skip.")
-		sigPath = flag.String("signatures", "",
-			"Scan: signature table (TSV with columns fingerprint and vendor); fills the vendor column of -fingerprints")
+				"cells and the exclusions), fingerprint. Default <final CSV name>.fingerprints.tsv; none = skip.")
 		brOut = flag.String("block-rate", "",
 			"Ttl: per-probe block rate written at the end of a run, from -ttl-hops or -ttl-perip. "+
 				"Default block_rate.csv beside -ttl-out; none = skip.")
@@ -571,7 +569,7 @@ func main() {
 		if db == "" {
 			csvPath = out
 		}
-		afterScan(*probeList, *fpOut, *sigPath, csvPath)
+		afterScan(*probeList, *fpOut, csvPath)
 		return
 	}
 

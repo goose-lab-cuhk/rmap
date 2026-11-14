@@ -17,11 +17,13 @@ answers. Different stacks resolve the same ambiguity differently, so the
 router's pattern of replies and silences is a fingerprint of its stack:
 
 ```
-service-based   query a service ───▶ banner, SNMP engine ID ───────▶ vendor     needs a reachable service
-header values   one SYN ───────────▶ default TTL, IP ID, window ───▶ vendor     few values, shared by vendors
-rmap            ambiguous probes ──▶ reply or silence per probe ───▶ fingerprint ──▶ vendor
-                                                                                a closed port is enough
+service-based   query a service ───▶ banner, SNMP engine ID ───────▶ vendor        needs a reachable service
+header values   one SYN ───────────▶ default TTL, IP ID, window ───▶ vendor        few values, shared by vendors
+rmap            ambiguous probes ──▶ reply or silence per probe ───▶ fingerprint   a closed port is enough
 ```
+
+rmap stops at the fingerprint. Mapping fingerprints to vendors needs routers
+whose vendor is already known (the paper uses SNMPv3) and is not part of rmap.
 
 A probe is only useful if it reaches the router: a middlebox on the path may
 drop a malformed packet before it arrives. rmap's second mode measures this for
@@ -35,13 +37,13 @@ rmap is one Go program with two measurement modes, built on one probe library.
 | Part | Command | Input → output |
 |---|---|---|
 | 1. Probes | built in (`rmap/probes/`, `rmap/probesets/`) | the probe library and the paper's probe sets |
-| 2. Fingerprints | `rmap scan` | targets → replies → one fingerprint per IP → vendor |
+| 2. Fingerprints | `rmap scan` | targets → replies → one fingerprint per IP |
 | 3. Path survivability | `rmap ttl` | targets → per-hop replies → a verdict per probe → block rate per probe |
 | 4. Offline tools | `rmap list`, `pcap`, `dry-run`, `classify`, `blockrate` | probes → packets; saved output → fingerprints, block rates |
 
 ```
             Part 2: rmap scan
- targets ──▶ selected probes, 5 samples each ──▶ replies ──▶ TCP-wins, exclusions ──▶ fingerprint ──▶ vendor
+ targets ──▶ selected probes, 5 samples each ──▶ replies ──▶ TCP-wins, exclusions ──▶ fingerprint
             Part 3: rmap ttl
  targets ──▶ each probe at TTL 1 … N+2 ──▶ per-hop replies ──▶ verdict per probe ──▶ block rate per probe
 ```
@@ -55,8 +57,7 @@ remote hosts:
 - Remove opt-out addresses from your target files; rmap keeps no blocklist of
   its own.
 
-A fingerprint describes a router as seen from one vantage point, and a
-signature table reflects the routers it was built from.
+A fingerprint describes a router as seen from one vantage point.
 
 ## Quick start
 
@@ -107,9 +108,8 @@ sudo ./rmap scan -targets targets.txt -probe-list my_probes.txt -port 44444
 sudo ./rmap ttl  -targets targets.txt -ttl-probes F3.4.flags_0x03_fin_syn,F6.1.lequal_rlong -port 33533
 ```
 
-With your own list, a scan's fingerprint covers your probes, in list order. A
-signature table only matches fingerprints taken over the same probes in the
-same order.
+With your own list, a scan's fingerprint covers your probes, in list order.
+Only fingerprints taken over the same probes in the same order can be compared.
 
 ## Build
 
@@ -188,18 +188,11 @@ mode and flag; `rmap classify -h` and `rmap blockrate -h` list theirs.
   - `all silent`: every fingerprint probe is silent.
 - **Fingerprint.** One digit per probe of the probe set, in set order:
   `0` = reply, `1` = silent.
-- **Vendor.** With `-signatures`, the vendor of the signature whose fingerprint
-  equals the IP's, or `unknown`.
-  - A signature table is a tab-separated file with a header and the columns
-    `fingerprint` and `vendor`.
-  - The paper builds one from IPs whose vendor is known from SNMPv3: every
-    fingerprint carried by at least 15 such IPs becomes a signature, labelled
-    with their majority vendor.
 
 ### Run
 
 ```bash
-sudo ./rmap scan -targets targets.txt [-signatures signatures.tsv]
+sudo ./rmap scan -targets targets.txt
 ```
 
 Targets are one per line; `#` lines and blank lines are ignored:
@@ -223,7 +216,7 @@ targets.out                 the replies, streamed during the run
 targets.out.db              SQLite, used to match ICMP errors that arrive late
 targets.final.csv           the replies with late ICMP errors merged:
                             ip, label, then one column per probe, samples joined by '|'
-targets.fingerprints.tsv    ip, label, status, fingerprint, vendor
+targets.fingerprints.tsv    ip, label, status, fingerprint
 ```
 
 ### Settings
@@ -239,11 +232,11 @@ Every flag below is optional; the defaults are the paper's settings.
 | `-late-wait` | 120 s | wait for late ICMP errors after the last send |
 | `-workers`, `-pps` | 10, unlimited | targets in parallel, packets per second |
 | `-portbase`, `-portend` | 40000, 50000 | source-port range |
-| `-signatures`, `-fingerprints` | none, `<targets>.fingerprints.tsv` | signature table; fingerprint output (`none` = skip) |
+| `-fingerprints` | `<targets>.fingerprints.tsv` | fingerprint output (`none` = skip) |
 | `-iface`, `-src`, `-srcmac`, `-gwmac` | detected | the sending interface, its address and MAC, the gateway's MAC |
 
 On saved output, the same last step:
-`rmap classify -probe-list port33533 [-signatures S.tsv] -o out.tsv targets.final.csv [more.csv ...]`.
+`rmap classify -probe-list port33533 -o out.tsv targets.final.csv [more.csv ...]`.
 
 ## Part 3: Path survivability (`rmap ttl`)
 
@@ -366,7 +359,7 @@ rmap/                       the code: build here
   main.go, modes.go         command line, modes and their defaults
   engine.go                 rmap scan: workers, sends, late-ICMP merge
   ttl_attribution.go        rmap ttl: path, sweep, verdicts
-  classify.go               TCP-wins, exclusions, fingerprints, signature lookup
+  classify.go               TCP-wins, exclusions, fingerprints
   blockrate.go              block rate per probe
   postrun.go                what scan and ttl compute at the end of a run
   embedded.go               the built-in probe library and probe sets

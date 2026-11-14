@@ -1,8 +1,8 @@
 package main
 
 // rmap classify: one line per measured IP — the TCP-wins cell of every
-// fingerprint probe, the exclusions, the fingerprint and, given a signature
-// table, the vendor. Offline; reads `rmap scan` CSVs (-final-csv).
+// fingerprint probe, the exclusions and the fingerprint. Offline; reads
+// `rmap scan` CSVs (-final-csv).
 //
 // The rules, their order and the status texts are those of the paper:
 //
@@ -15,8 +15,6 @@ package main
 //	          "all silent": every fingerprint probe silent
 //	fingerprint the cells of the fingerprint probes in -probe-list order,
 //	          written as digits (0 = TCP reply, 1 = silent)
-//	vendor    the signature table's vendor for that exact fingerprint, or
-//	          "unknown" when no signature has it
 
 import (
 	"bufio"
@@ -101,49 +99,14 @@ func readIDList(path string) ([]string, error) {
 	return ids, sc.Err()
 }
 
-// readSignatures reads a TSV with a header that has "fingerprint" and "vendor" columns.
-func readSignatures(path string) (map[string]string, error) {
-	f, err := os.Open(path)
-	if err != nil {
-		return nil, err
-	}
-	defer f.Close()
-	sc := bufio.NewScanner(f)
-	sc.Buffer(make([]byte, 1<<20), 1<<24)
-	if !sc.Scan() {
-		return nil, fmt.Errorf("%s: empty", path)
-	}
-	fi, vi := -1, -1
-	for i, h := range strings.Split(strings.TrimRight(sc.Text(), "\r"), "\t") {
-		switch h {
-		case "fingerprint":
-			fi = i
-		case "vendor":
-			vi = i
-		}
-	}
-	if fi < 0 || vi < 0 {
-		return nil, fmt.Errorf("%s: needs tab-separated columns \"fingerprint\" and \"vendor\"", path)
-	}
-	sig := map[string]string{}
-	for sc.Scan() {
-		p := strings.Split(strings.TrimRight(sc.Text(), "\r"), "\t")
-		if len(p) > fi && len(p) > vi && p[fi] != "" {
-			sig[p[fi]] = p[vi]
-		}
-	}
-	return sig, sc.Err()
-}
-
 func runClassify(args []string) int {
 	fs := flag.NewFlagSet("classify", flag.ContinueOnError)
 	probeList := fs.String("probe-list", "", "the fingerprint probes in bit order: a built-in set (port33533, top20ports) "+
 		"or a file of probe IDs, one per line; a "+baselineProbe+" line is skipped (the control probe is always "+baselineProbe+")")
-	sigPath := fs.String("signatures", "", "signature table: TSV with columns fingerprint and vendor (optional)")
 	outPath := fs.String("o", "-", "output TSV (- = stdout)")
 	fs.Usage = func() {
-		fmt.Fprintf(fs.Output(), "usage: rmap classify -probe-list SET|FILE [-signatures FILE] [-o OUT.tsv] SCAN.final.csv [MORE.csv ...]\n\n"+
-			"Writes ip, label, status, fingerprint, vendor for every row of the scan CSVs.\n\n")
+		fmt.Fprintf(fs.Output(), "usage: rmap classify -probe-list SET|FILE [-o OUT.tsv] SCAN.final.csv [MORE.csv ...]\n\n"+
+			"Writes ip, label, status, fingerprint for every row of the scan CSVs.\n\n")
 		fs.PrintDefaults()
 	}
 	if err := fs.Parse(args); err != nil {
@@ -153,7 +116,7 @@ func runClassify(args []string) int {
 		fs.Usage()
 		return 2
 	}
-	if err := classifyToFile(*probeList, *sigPath, *outPath, fs.Args()); err != nil {
+	if err := classifyToFile(*probeList, *outPath, fs.Args()); err != nil {
 		fmt.Fprintln(os.Stderr, "error:", err)
 		return 1
 	}
@@ -161,10 +124,10 @@ func runClassify(args []string) int {
 }
 
 // classifyToFile classifies every row of the scan CSVs in inputs and writes
-// ip, label, status, fingerprint, vendor to outPath ("-" = stdout). The
-// fingerprint probes are those of probeListPath in file order (the control
-// probe line is skipped); sigPath ("" = none) adds the vendor.
-func classifyToFile(probeListPath, sigPath, outPath string, inputs []string) error {
+// ip, label, status, fingerprint to outPath ("-" = stdout). The fingerprint
+// probes are those of probeListPath in file order (the control probe line is
+// skipped).
+func classifyToFile(probeListPath, outPath string, inputs []string) error {
 	ids, err := readIDList(probeListPath)
 	if err != nil {
 		return err
@@ -178,17 +141,6 @@ func classifyToFile(probeListPath, sigPath, outPath string, inputs []string) err
 	if len(probes) == 0 {
 		return fmt.Errorf("%s names no fingerprint probe", probeListPath)
 	}
-	var sig map[string]string
-	if sigPath != "" {
-		if sig, err = readSignatures(sigPath); err != nil {
-			return err
-		}
-		for fp := range sig {
-			if len(fp) != len(probes) {
-				return fmt.Errorf("signature %q has %d bits, %s has %d probes", fp, len(fp), probeListPath, len(probes))
-			}
-		}
-	}
 	var w io.Writer = os.Stdout
 	var outFile *os.File
 	if outPath != "-" {
@@ -198,24 +150,20 @@ func classifyToFile(probeListPath, sigPath, outPath string, inputs []string) err
 		w = outFile
 	}
 	bw := bufio.NewWriterSize(w, 1<<20)
-	fmt.Fprintln(bw, "ip\tlabel\tstatus\tfingerprint\tvendor")
+	fmt.Fprintln(bw, "ip\tlabel\tstatus\tfingerprint")
 
 	statusN := map[string]int{}
-	vendorN := map[string]int{}
 	seen := map[string]bool{}
 	dup := 0
 	icmpStatus := fmt.Sprintf("ICMP on the %d", len(probes))
 	for _, in := range inputs {
-		err := classifyFile(in, probes, sig, icmpStatus, func(ip, label, status, fp, vendor string) {
+		err := classifyFile(in, probes, icmpStatus, func(ip, label, status, fp string) {
 			if seen[ip] {
 				dup++
 			}
 			seen[ip] = true
 			statusN[status]++
-			if vendor != "" {
-				vendorN[vendor]++
-			}
-			fmt.Fprintf(bw, "%s\t%s\t%s\t%s\t%s\n", ip, label, status, fp, vendor)
+			fmt.Fprintf(bw, "%s\t%s\t%s\t%s\n", ip, label, status, fp)
 		})
 		if err != nil {
 			if outFile != nil {
@@ -248,13 +196,6 @@ func classifyToFile(probeListPath, sigPath, outPath string, inputs []string) err
 	for _, k := range keys(statusN) {
 		fmt.Fprintf(os.Stderr, "    %-20s %d\n", k, statusN[k])
 	}
-	if sig != nil {
-		fmt.Fprintf(os.Stderr, "[*] %d signatures; vendors:", len(sig))
-		for _, k := range keys(vendorN) {
-			fmt.Fprintf(os.Stderr, " %s %d,", k, vendorN[k])
-		}
-		fmt.Fprintln(os.Stderr)
-	}
 	if dup > 0 {
 		fmt.Fprintf(os.Stderr, "[!] %d rows repeat an IP already written (all rows are kept)\n", dup)
 	}
@@ -262,8 +203,8 @@ func classifyToFile(probeListPath, sigPath, outPath string, inputs []string) err
 }
 
 // classifyFile streams one scan CSV and calls emit for every row.
-func classifyFile(path string, probes []string, sig map[string]string, icmpStatus string,
-	emit func(ip, label, status, fp, vendor string)) error {
+func classifyFile(path string, probes []string, icmpStatus string,
+	emit func(ip, label, status, fp string)) error {
 	f, err := os.Open(path)
 	if err != nil {
 		return err
@@ -316,11 +257,11 @@ func classifyFile(path string, probes []string, sig map[string]string, icmpStatu
 			label = row[1]
 		}
 		if len(row) <= mx {
-			emit(row[0], label, "short row", "", "")
+			emit(row[0], label, "short row", "")
 			continue
 		}
 		if !controlAnswered(row[bcol]) {
-			emit(row[0], label, "F0 not answered", "", "")
+			emit(row[0], label, "F0 not answered", "")
 			continue
 		}
 		icmp, silent := false, true
@@ -336,18 +277,11 @@ func classifyFile(path string, probes []string, sig map[string]string, icmpStatu
 		}
 		switch {
 		case icmp:
-			emit(row[0], label, icmpStatus, "", "")
+			emit(row[0], label, icmpStatus, "")
 		case silent:
-			emit(row[0], label, "all silent", "", "")
+			emit(row[0], label, "all silent", "")
 		default:
-			s := string(fp)
-			vendor := ""
-			if sig != nil {
-				if vendor = sig[s]; vendor == "" {
-					vendor = "unknown"
-				}
-			}
-			emit(row[0], label, "fingerprintable", s, vendor)
+			emit(row[0], label, "fingerprintable", string(fp))
 		}
 	}
 }

@@ -14,10 +14,10 @@ import (
 )
 
 // afterScan writes the per-IP fingerprints of a finished scan: TCP-wins cells,
-// the exclusions, the fingerprint over the -probe-list probes (in list order)
-// and, with a signature table, the vendor. Skipped without a probe list that
-// names the control probe, or when fpOut is "none".
-func afterScan(probeList, fpOut, sigPath, csvPath string) {
+// the exclusions and the fingerprint over the -probe-list probes (in list
+// order). Skipped without a probe list that names the control probe, or when
+// fpOut is "none".
+func afterScan(probeList, fpOut, csvPath string) {
 	if fpOut == "none" {
 		return
 	}
@@ -30,7 +30,7 @@ func afterScan(probeList, fpOut, sigPath, csvPath string) {
 	if fpOut == "" {
 		fpOut = strings.TrimSuffix(strings.TrimSuffix(csvPath, ".csv"), ".final") + ".fingerprints.tsv"
 	}
-	if err := classifyToFile(probeList, sigPath, fpOut, []string{csvPath}); err != nil {
+	if err := classifyToFile(probeList, fpOut, []string{csvPath}); err != nil {
 		fmt.Fprintln(os.Stderr, "[!] fingerprints:", err)
 	}
 }
