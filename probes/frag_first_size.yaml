@@ -1,0 +1,55 @@
+family: F5.3
+name: frag_first_size
+region: R5_ip_fragment
+hypothesis: Tiny-first-fragment policy (RFC 1858, RFC 7112). The first fragment must contain the full TCP header.
+generated_at: "2026-07-08T16:17:40Z"
+generator_version: probegrammar 0.1.0
+probes:
+    - id: F5.3.first_8
+      skeleton: SYN
+      actions:
+        - action: split
+          fragments: 2
+          first_size: 8
+          alignment: multiple_of_8
+          delivery_order: in_order
+          note: first fragment carries 8 bytes
+      response_class:
+        positive: RST-ACK from PortA
+        negative: anything else
+    - id: F5.3.first_16
+      skeleton: SYN
+      actions:
+        - action: split
+          fragments: 2
+          first_size: 16
+          alignment: multiple_of_8
+          delivery_order: in_order
+          note: first fragment carries 16 bytes
+      response_class:
+        positive: RST-ACK from PortA
+        negative: anything else
+    - id: F5.3.first_24
+      skeleton: SYN
+      actions:
+        - action: split
+          fragments: 2
+          first_size: 24
+          alignment: multiple_of_8
+          delivery_order: in_order
+          note: first fragment carries 24 bytes
+      response_class:
+        positive: RST-ACK from PortA
+        negative: anything else
+    - id: F5.3.first_64
+      skeleton: SYN
+      actions:
+        - action: split
+          fragments: 2
+          first_size: 64
+          alignment: multiple_of_8
+          delivery_order: in_order
+          note: first fragment carries 64 bytes
+      response_class:
+        positive: RST-ACK from PortA
+        negative: anything else

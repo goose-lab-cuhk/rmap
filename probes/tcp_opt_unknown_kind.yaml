@@ -1,0 +1,181 @@
+family: F4.8
+name: tcp_opt_unknown_kind
+region: R4_tcp_option
+hypothesis: Parser fall-through on unknown TCP kinds (RFC 9293 MUST-6).
+generated_at: "2026-07-08T16:17:40Z"
+generator_version: probegrammar 0.1.0
+probes:
+    - id: F4.8.kind_40
+      skeleton: SYN
+      actions:
+        - action: modify
+          option:
+            layer: tcp
+            kind: 40
+            length: 6
+            data: "00000000"
+          note: unknown TCP kind
+      response_class:
+        positive: RST-ACK from PortA
+        negative: anything else
+    - id: F4.8.kind_50
+      skeleton: SYN
+      actions:
+        - action: modify
+          option:
+            layer: tcp
+            kind: 50
+            length: 6
+            data: "00000000"
+          note: unknown TCP kind
+      response_class:
+        positive: RST-ACK from PortA
+        negative: anything else
+    - id: F4.8.kind_100
+      skeleton: SYN
+      actions:
+        - action: modify
+          option:
+            layer: tcp
+            kind: 100
+            length: 6
+            data: "00000000"
+          note: unknown TCP kind
+      response_class:
+        positive: RST-ACK from PortA
+        negative: anything else
+    - id: F4.8.kind_200
+      skeleton: SYN
+      actions:
+        - action: modify
+          option:
+            layer: tcp
+            kind: 200
+            length: 6
+            data: "00000000"
+          note: unknown TCP kind
+      response_class:
+        positive: RST-ACK from PortA
+        negative: anything else
+    - id: F4.8.kind_254
+      skeleton: SYN
+      actions:
+        - action: modify
+          option:
+            layer: tcp
+            kind: 254
+            length: 6
+            data: "00000000"
+          note: unknown TCP kind
+      response_class:
+        positive: RST-ACK from PortA
+        negative: anything else
+    - id: F4.8.length_zero
+      description: Unknown TCP kind 254 with length=0 (C.1).
+      skeleton: SYN
+      actions:
+        - action: modify
+          option:
+            layer: tcp
+            kind: 254
+            length: 0
+          note: unknown kind 254, length=C.1 (0)
+      response_class:
+        positive: RST-ACK from PortA
+        negative: anything else
+    - id: F4.8.length_below_minimum
+      description: Unknown TCP kind 254 with length=1 (C.2).
+      skeleton: SYN
+      actions:
+        - action: modify
+          option:
+            layer: tcp
+            kind: 254
+            length: 1
+          note: unknown kind 254, length=C.2 (1)
+      response_class:
+        positive: RST-ACK from PortA
+        negative: anything else
+    - id: F4.8.length_exactly_min
+      description: Unknown TCP kind 254 with length=2 (C.3).
+      skeleton: SYN
+      actions:
+        - action: modify
+          option:
+            layer: tcp
+            kind: 254
+            length: 2
+          note: unknown kind 254, length=C.3 (2)
+      response_class:
+        positive: RST-ACK from PortA
+        negative: anything else
+    - id: F4.8.length_min_plus_one_unit
+      description: Unknown TCP kind 254 with length=3 (C.4).
+      skeleton: SYN
+      actions:
+        - action: modify
+          option:
+            layer: tcp
+            kind: 254
+            length: 3
+            data: "00"
+          note: unknown kind 254, length=C.4 (3)
+      response_class:
+        positive: RST-ACK from PortA
+        negative: anything else
+    - id: F4.8.length_max_fitting
+      description: Unknown TCP kind 254 with length=39 (C.6).
+      skeleton: SYN
+      actions:
+        - action: modify
+          option:
+            layer: tcp
+            kind: 254
+            length: 39
+            data: "00000000000000000000000000000000000000000000000000000000000000000000000000"
+          note: unknown kind 254, length=C.6 (39)
+      response_class:
+        positive: RST-ACK from PortA
+        negative: anything else
+    - id: F4.8.length_area_max
+      description: Unknown TCP kind 254 with length=40 (C.7).
+      skeleton: SYN
+      actions:
+        - action: modify
+          option:
+            layer: tcp
+            kind: 254
+            length: 40
+            data: "0000000000000000000000000000000000000000000000000000000000000000000000000000"
+          note: unknown kind 254, length=C.7 (40)
+      response_class:
+        positive: RST-ACK from PortA
+        negative: anything else
+    - id: F4.8.length_area_overflow
+      description: Unknown TCP kind 254 with length=41 (C.8).
+      skeleton: SYN
+      actions:
+        - action: modify
+          option:
+            layer: tcp
+            kind: 254
+            length: 41
+            data: "000000000000000000000000000000000000000000000000000000000000000000000000000000"
+          note: unknown kind 254, length=C.8 (41)
+      response_class:
+        positive: RST-ACK from PortA
+        negative: anything else
+    - id: F4.8.data_pattern_deadbeef
+      description: Unknown TCP kind 254 with canonical length and DEADBEEF-pattern body.
+      skeleton: SYN
+      actions:
+        - action: modify
+          option:
+            layer: tcp
+            kind: 254
+            length: 6
+            data: "deadbeef"
+          note: unknown kind 254, canonical length, data=F.2
+      response_class:
+        positive: RST-ACK from PortA
+        negative: anything else

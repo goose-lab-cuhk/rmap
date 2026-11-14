@@ -1,0 +1,476 @@
+family: F2.2
+name: ip_opt_LSRR
+region: R2_ip_option
+hypothesis: LSRR (kind=131) handling across length, pointer, and slot-content axes. Probes generated declaratively from situation references; every byte in the YAML is explicit.
+auxiliary: true
+generated_at: "2026-07-08T16:17:40Z"
+generator_version: probegrammar 0.1.0
+probes:
+    - id: F2.2.length_zero
+      description: LSRR with length=0 (C.1), pointer canonical, slots=target (self-route).
+      skeleton: SYN
+      actions:
+        - action: modify
+          option:
+            layer: ip
+            kind: 131
+            length: 0
+            pointer: 4
+            slot_type: ipv4_address
+            bytes_per_slot: 4
+            slot_fill: dst
+          note: length=C.1 (0), pointer canonical, slots=target (self-route)
+      response_class:
+        positive: RST-ACK from PortA
+        negative: anything else
+    - id: F2.2.length_below_minimum
+      description: LSRR with length=2 (C.2), pointer canonical, slots=target (self-route).
+      skeleton: SYN
+      actions:
+        - action: modify
+          option:
+            layer: ip
+            kind: 131
+            length: 2
+            pointer: 4
+            slot_type: ipv4_address
+            bytes_per_slot: 4
+            slot_fill: dst
+          note: length=C.2 (2), pointer canonical, slots=target (self-route)
+      response_class:
+        positive: RST-ACK from PortA
+        negative: anything else
+    - id: F2.2.length_exactly_min
+      description: LSRR with length=3 (C.3), pointer canonical, slots=target (self-route).
+      skeleton: SYN
+      actions:
+        - action: modify
+          option:
+            layer: ip
+            kind: 131
+            length: 3
+            pointer: 4
+            slot_type: ipv4_address
+            bytes_per_slot: 4
+            slot_fill: dst
+          note: length=C.3 (3), pointer canonical, slots=target (self-route)
+      response_class:
+        positive: RST-ACK from PortA
+        negative: anything else
+    - id: F2.2.length_min_plus_one_unit
+      description: LSRR with length=7 (C.4), pointer canonical, slots=target (self-route).
+      skeleton: SYN
+      actions:
+        - action: modify
+          option:
+            layer: ip
+            kind: 131
+            length: 7
+            pointer: 4
+            data: "00000000"
+            slot_type: ipv4_address
+            bytes_per_slot: 4
+            slot_count: 1
+            slot_fill: dst
+          note: length=C.4 (7), pointer canonical, slots=target (self-route)
+      response_class:
+        positive: RST-ACK from PortA
+        negative: anything else
+    - id: F2.2.length_canonical
+      description: LSRR with length=15 (C.5), pointer canonical, slots=target (self-route).
+      skeleton: SYN
+      actions:
+        - action: modify
+          option:
+            layer: ip
+            kind: 131
+            length: 15
+            pointer: 4
+            data: "000000000000000000000000"
+            slot_type: ipv4_address
+            bytes_per_slot: 4
+            slot_count: 3
+            slot_fill: dst
+          note: length=C.5 (15), pointer canonical, slots=target (self-route)
+      response_class:
+        positive: RST-ACK from PortA
+        negative: anything else
+    - id: F2.2.length_max_fitting
+      description: LSRR with length=38 (C.6) over a fixed 9-slot body; only the declared length byte varies.
+      skeleton: SYN
+      actions:
+        - action: modify
+          option:
+            layer: ip
+            kind: 131
+            length: 38
+            pointer: 4
+            data: "000000000000000000000000000000000000000000000000000000000000000000000000"
+            slot_type: ipv4_address
+            bytes_per_slot: 4
+            slot_count: 9
+            slot_fill: dst
+          note: length=C.6 (38) over a fixed 9-slot body — only the declared length varies
+      response_class:
+        positive: RST-ACK from PortA
+        negative: anything else
+    - id: F2.2.length_area_max
+      description: LSRR with length=39 (C.7) over a fixed 9-slot body; only the declared length byte varies.
+      skeleton: SYN
+      actions:
+        - action: modify
+          option:
+            layer: ip
+            kind: 131
+            length: 39
+            pointer: 4
+            data: "000000000000000000000000000000000000000000000000000000000000000000000000"
+            slot_type: ipv4_address
+            bytes_per_slot: 4
+            slot_count: 9
+            slot_fill: dst
+          note: length=C.7 (39) over a fixed 9-slot body — only the declared length varies
+      response_class:
+        positive: RST-ACK from PortA
+        negative: anything else
+    - id: F2.2.length_area_overflow
+      description: LSRR with length=40 (C.8) over a fixed 9-slot body; only the declared length byte varies.
+      skeleton: SYN
+      actions:
+        - action: modify
+          option:
+            layer: ip
+            kind: 131
+            length: 40
+            pointer: 4
+            data: "000000000000000000000000000000000000000000000000000000000000000000000000"
+            slot_type: ipv4_address
+            bytes_per_slot: 4
+            slot_count: 9
+            slot_fill: dst
+          note: length=C.8 (40) over a fixed 9-slot body — only the declared length varies
+      response_class:
+        positive: RST-ACK from PortA
+        negative: anything else
+    - id: F2.2.pointer_zero
+      description: LSRR with pointer=0 (D.1), length canonical, slots=target (self-route).
+      skeleton: SYN
+      actions:
+        - action: modify
+          option:
+            layer: ip
+            kind: 131
+            length: 15
+            pointer: 0
+            data: "000000000000000000000000"
+            slot_type: ipv4_address
+            bytes_per_slot: 4
+            slot_count: 3
+            slot_fill: dst
+          note: pointer=D.1 (0), length canonical, slots=target (self-route)
+      response_class:
+        positive: RST-ACK from PortA
+        negative: anything else
+    - id: F2.2.pointer_below_min
+      description: LSRR with pointer=3 (D.2), length canonical, slots=target (self-route).
+      skeleton: SYN
+      actions:
+        - action: modify
+          option:
+            layer: ip
+            kind: 131
+            length: 15
+            pointer: 3
+            data: "000000000000000000000000"
+            slot_type: ipv4_address
+            bytes_per_slot: 4
+            slot_count: 3
+            slot_fill: dst
+          note: pointer=D.2 (3), length canonical, slots=target (self-route)
+      response_class:
+        positive: RST-ACK from PortA
+        negative: anything else
+    - id: F2.2.pointer_below_max
+      description: LSRR with pointer=39 (D.4), length canonical, slots=target (self-route).
+      skeleton: SYN
+      actions:
+        - action: modify
+          option:
+            layer: ip
+            kind: 131
+            length: 15
+            pointer: 39
+            data: "000000000000000000000000"
+            slot_type: ipv4_address
+            bytes_per_slot: 4
+            slot_count: 3
+            slot_fill: dst
+          note: pointer=D.4 (39), length canonical, slots=target (self-route)
+      response_class:
+        positive: RST-ACK from PortA
+        negative: anything else
+    - id: F2.2.pointer_at_end
+      description: LSRR with pointer=41 (D.5), length canonical, slots=target (self-route).
+      skeleton: SYN
+      actions:
+        - action: modify
+          option:
+            layer: ip
+            kind: 131
+            length: 15
+            pointer: 41
+            data: "000000000000000000000000"
+            slot_type: ipv4_address
+            bytes_per_slot: 4
+            slot_count: 3
+            slot_fill: dst
+          note: pointer=D.5 (41), length canonical, slots=target (self-route)
+      response_class:
+        positive: RST-ACK from PortA
+        negative: anything else
+    - id: F2.2.pointer_misaligned
+      description: LSRR with pointer=5 (D.8), length canonical, slots=target (self-route).
+      skeleton: SYN
+      actions:
+        - action: modify
+          option:
+            layer: ip
+            kind: 131
+            length: 15
+            pointer: 5
+            data: "000000000000000000000000"
+            slot_type: ipv4_address
+            bytes_per_slot: 4
+            slot_count: 3
+            slot_fill: dst
+          note: pointer=D.8 (5), length canonical, slots=target (self-route)
+      response_class:
+        positive: RST-ACK from PortA
+        negative: anything else
+    - id: F2.2.slots_multicast
+      description: LSRR with slots=multicast, length canonical, pointer canonical.
+      skeleton: SYN
+      actions:
+        - action: modify
+          option:
+            layer: ip
+            kind: 131
+            length: 15
+            pointer: 4
+            data: "e0000001e0000001e0000001"
+            slot_type: ipv4_address
+            bytes_per_slot: 4
+            slot_count: 3
+          note: length canonical, pointer canonical, slots=E.4
+      response_class:
+        positive: RST-ACK from PortA
+        negative: anything else
+    - id: F2.2.slots_test_net
+      description: LSRR with slots=test_net, length canonical, pointer canonical.
+      skeleton: SYN
+      actions:
+        - action: modify
+          option:
+            layer: ip
+            kind: 131
+            length: 15
+            pointer: 4
+            data: "c0000201c0000201c0000201"
+            slot_type: ipv4_address
+            bytes_per_slot: 4
+            slot_count: 3
+          note: length canonical, pointer canonical, slots=E.7
+      response_class:
+        positive: RST-ACK from PortA
+        negative: anything else
+    - id: F2.2.length_lies_longer
+      skeleton: SYN
+      actions:
+        - action: modify
+          option:
+            layer: ip
+            kind: 131
+            length: 15
+            pointer: 4
+            data: "00000000"
+            slot_type: ipv4_address
+            bytes_per_slot: 4
+            slot_count: 1
+          note: length=15 declared, but only 4 bytes of slot data — receivers that trust length read 8 bytes past option end
+      response_class:
+        positive: RST-ACK from PortA
+        negative: anything else
+    - id: F2.2.length_lies_shorter
+      skeleton: SYN
+      actions:
+        - action: modify
+          option:
+            layer: ip
+            kind: 131
+            length: 7
+            pointer: 4
+            data: "0000000083070400000000"
+            slot_type: ipv4_address
+            bytes_per_slot: 4
+            slot_count: 1
+          note: length=7 covers 1 slot; surplus is a second well-formed LSRR (not zero/EOL) — length-trusting parsers see two options
+      response_class:
+        positive: RST-ACK from PortA
+        negative: anything else
+    - id: F2.2.dup_canonical_same
+      skeleton: SYN
+      actions:
+        - action: modify
+          option:
+            layer: ip
+            kind: 131
+            length: 11
+            pointer: 4
+            data: "0000000000000000"
+            slot_type: ipv4_address
+            bytes_per_slot: 4
+            slot_count: 2
+          note: canonical LSRR (length=11, 2 zero slots)
+        - action: duplicate
+          option_ref:
+            kind: 131
+          note: second LSRR — byte-identical clone via DUPLICATE verb
+      response_class:
+        positive: RST-ACK from PortA
+        negative: anything else
+    - id: F2.2.dup_canonical_different
+      skeleton: SYN
+      actions:
+        - action: modify
+          option:
+            layer: ip
+            kind: 131
+            length: 11
+            pointer: 4
+            data: "0000000000000000"
+            slot_type: ipv4_address
+            bytes_per_slot: 4
+            slot_count: 2
+          note: canonical LSRR (length=11, 2 zero slots)
+        - action: modify
+          option:
+            layer: ip
+            kind: 131
+            length: 15
+            pointer: 4
+            data: "000000000000000000000000"
+            slot_type: ipv4_address
+            bytes_per_slot: 4
+            slot_count: 3
+          note: second LSRR — length=15 (family canonical), 3 zero slots
+      response_class:
+        positive: RST-ACK from PortA
+        negative: anything else
+    - id: F2.2.dup_canonical_first_length_zero
+      skeleton: SYN
+      actions:
+        - action: modify
+          option:
+            layer: ip
+            kind: 131
+            length: 11
+            pointer: 4
+            data: "0000000000000000"
+            slot_type: ipv4_address
+            bytes_per_slot: 4
+            slot_count: 2
+          note: canonical LSRR (length=11, 2 zero slots)
+        - action: modify
+          option:
+            layer: ip
+            kind: 131
+            length: 0
+            pointer: 4
+            slot_type: ipv4_address
+            bytes_per_slot: 4
+          note: "mutation: length=0 — degenerate"
+      response_class:
+        positive: RST-ACK from PortA
+        negative: anything else
+    - id: F2.2.dup_canonical_first_pointer_zero
+      skeleton: SYN
+      actions:
+        - action: modify
+          option:
+            layer: ip
+            kind: 131
+            length: 11
+            pointer: 4
+            data: "0000000000000000"
+            slot_type: ipv4_address
+            bytes_per_slot: 4
+            slot_count: 2
+          note: canonical LSRR (length=11, 2 zero slots)
+        - action: modify
+          option:
+            layer: ip
+            kind: 131
+            length: 11
+            pointer: 0
+            data: "0000000000000000"
+            slot_type: ipv4_address
+            bytes_per_slot: 4
+            slot_count: 2
+          note: "mutation: pointer=0 — RFC-illegal"
+      response_class:
+        positive: RST-ACK from PortA
+        negative: anything else
+    - id: F2.2.dup_mutation_first_length_zero
+      skeleton: SYN
+      actions:
+        - action: modify
+          option:
+            layer: ip
+            kind: 131
+            length: 0
+            pointer: 4
+            slot_type: ipv4_address
+            bytes_per_slot: 4
+          note: "mutation: length=0 — degenerate"
+        - action: modify
+          option:
+            layer: ip
+            kind: 131
+            length: 11
+            pointer: 4
+            data: "0000000000000000"
+            slot_type: ipv4_address
+            bytes_per_slot: 4
+            slot_count: 2
+          note: canonical LSRR (length=11, 2 zero slots)
+      response_class:
+        positive: RST-ACK from PortA
+        negative: anything else
+    - id: F2.2.dup_mutation_first_pointer_zero
+      skeleton: SYN
+      actions:
+        - action: modify
+          option:
+            layer: ip
+            kind: 131
+            length: 11
+            pointer: 0
+            data: "0000000000000000"
+            slot_type: ipv4_address
+            bytes_per_slot: 4
+            slot_count: 2
+          note: "mutation: pointer=0 — RFC-illegal"
+        - action: modify
+          option:
+            layer: ip
+            kind: 131
+            length: 11
+            pointer: 4
+            data: "0000000000000000"
+            slot_type: ipv4_address
+            bytes_per_slot: 4
+            slot_count: 2
+          note: canonical LSRR (length=11, 2 zero slots)
+      response_class:
+        positive: RST-ACK from PortA
+        negative: anything else

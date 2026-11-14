@@ -1,0 +1,309 @@
+family: F4.15
+name: tcp_opt_eno
+region: R4_tcp_option
+hypothesis: TCP-ENO (kind=69, RFC 8547) parser behavior. The SYN-form option is a TLV container of suboption bytes, so probes combine the shared length situation list with ENO-specific suboption byte patterns.
+generated_at: "2026-07-08T16:17:40Z"
+generator_version: probegrammar 0.1.0
+probes:
+    - id: F4.15.length_zero
+      description: TCP-ENO with length=0 (C.1), contents=zeros.
+      skeleton: SYN
+      actions:
+        - action: modify
+          option:
+            layer: tcp
+            kind: 69
+            length: 0
+          note: TCP-ENO length=C.1 (0), contents=zeros
+      response_class:
+        positive: RST-ACK from PortA
+        negative: anything else
+    - id: F4.15.length_below_minimum
+      description: TCP-ENO with length=1 (C.2), contents=zeros.
+      skeleton: SYN
+      actions:
+        - action: modify
+          option:
+            layer: tcp
+            kind: 69
+            length: 1
+          note: TCP-ENO length=C.2 (1), contents=zeros
+      response_class:
+        positive: RST-ACK from PortA
+        negative: anything else
+    - id: F4.15.length_exactly_min
+      description: TCP-ENO with length=2 (C.3), contents=zeros.
+      skeleton: SYN
+      actions:
+        - action: modify
+          option:
+            layer: tcp
+            kind: 69
+            length: 2
+          note: TCP-ENO length=C.3 (2), contents=zeros
+      response_class:
+        positive: RST-ACK from PortA
+        negative: anything else
+    - id: F4.15.length_min_plus_one_unit
+      description: TCP-ENO with length=3 (C.4), contents=zeros.
+      skeleton: SYN
+      actions:
+        - action: modify
+          option:
+            layer: tcp
+            kind: 69
+            length: 3
+            data: "00"
+          note: TCP-ENO length=C.4 (3), contents=zeros
+      response_class:
+        positive: RST-ACK from PortA
+        negative: anything else
+    - id: F4.15.length_max_fitting
+      description: TCP-ENO with length=39 (C.6), contents=zeros.
+      skeleton: SYN
+      actions:
+        - action: modify
+          option:
+            layer: tcp
+            kind: 69
+            length: 39
+            data: "00000000000000000000000000000000000000000000000000000000000000000000000000"
+          note: TCP-ENO length=C.6 (39), contents=zeros
+      response_class:
+        positive: RST-ACK from PortA
+        negative: anything else
+    - id: F4.15.length_area_max
+      description: TCP-ENO with length=40 (C.7), contents=zeros.
+      skeleton: SYN
+      actions:
+        - action: modify
+          option:
+            layer: tcp
+            kind: 69
+            length: 40
+            data: "0000000000000000000000000000000000000000000000000000000000000000000000000000"
+          note: TCP-ENO length=C.7 (40), contents=zeros
+      response_class:
+        positive: RST-ACK from PortA
+        negative: anything else
+    - id: F4.15.length_area_overflow
+      description: TCP-ENO with length=41 (C.8), contents=zeros.
+      skeleton: SYN
+      actions:
+        - action: modify
+          option:
+            layer: tcp
+            kind: 69
+            length: 41
+            data: "000000000000000000000000000000000000000000000000000000000000000000000000000000"
+          note: TCP-ENO length=C.8 (41), contents=zeros
+      response_class:
+        positive: RST-ACK from PortA
+        negative: anything else
+    - id: F4.15.data_pattern_deadbeef
+      description: TCP-ENO with canonical length=3 and contents set to the DEADBEEF pattern.
+      skeleton: SYN
+      actions:
+        - action: modify
+          option:
+            layer: tcp
+            kind: 69
+            length: 3
+            data: "de"
+          note: TCP-ENO length=canonical, contents=F.2
+      response_class:
+        positive: RST-ACK from PortA
+        negative: anything else
+    - id: F4.15.data_more_than_length
+      description: TCP-ENO declares length=8 (6 contents bytes) but carries 12 contents bytes — 6 trailing bytes spill past the declared boundary.
+      skeleton: SYN
+      actions:
+        - action: modify
+          option:
+            layer: tcp
+            kind: 69
+            length: 8
+            data: "deadbeefdeadbeefdeadbeef"
+          note: declared length=8, actual contents=12 bytes (data > length)
+      response_class:
+        positive: RST-ACK from PortA
+        negative: anything else
+    - id: F4.15.data_less_than_length
+      description: TCP-ENO declares length=8 (6 contents bytes) but carries only 2 contents bytes — a length-trusting receiver over-reads 4 bytes past the actual end.
+      skeleton: SYN
+      actions:
+        - action: modify
+          option:
+            layer: tcp
+            kind: 69
+            length: 8
+            data: "dead"
+          note: declared length=8, actual contents=2 bytes (data < length)
+      response_class:
+        positive: RST-ACK from PortA
+        negative: anything else
+    - id: F4.15.subopt_global_passive_role
+      description: TCP-ENO with the global passive-role bit set.
+      skeleton: SYN
+      actions:
+        - action: modify
+          option:
+            layer: tcp
+            kind: 69
+            length: 3
+            data: "01"
+          note: "semantic TCP-ENO suboptions: global_passive_role"
+      response_class:
+        positive: RST-ACK from PortA
+        negative: anything else
+    - id: F4.15.subopt_global_app_aware
+      description: TCP-ENO with the global application-aware bit set.
+      skeleton: SYN
+      actions:
+        - action: modify
+          option:
+            layer: tcp
+            kind: 69
+            length: 3
+            data: "02"
+          note: "semantic TCP-ENO suboptions: global_app_aware"
+      response_class:
+        positive: RST-ACK from PortA
+        negative: anything else
+    - id: F4.15.subopt_global_reserved_bits
+      description: TCP-ENO with reserved global bits set.
+      skeleton: SYN
+      actions:
+        - action: modify
+          option:
+            layer: tcp
+            kind: 69
+            length: 3
+            data: "1c"
+          note: "semantic TCP-ENO suboptions: global_reserved_bits"
+      response_class:
+        positive: RST-ACK from PortA
+        negative: anything else
+    - id: F4.15.subopt_tep_tcpcrypt_p256
+      description: TCP-ENO with TCPCRYPT_ECDHE_P256 TEP identifier.
+      skeleton: SYN
+      actions:
+        - action: modify
+          option:
+            layer: tcp
+            kind: 69
+            length: 3
+            data: "21"
+          note: "semantic TCP-ENO suboptions: tep_tcpcrypt_p256"
+      response_class:
+        positive: RST-ACK from PortA
+        negative: anything else
+    - id: F4.15.subopt_tep_variable_data
+      description: TCP-ENO with a variable-data TEP identifier and two data bytes.
+      skeleton: SYN
+      actions:
+        - action: modify
+          option:
+            layer: tcp
+            kind: 69
+            length: 5
+            data: "a1dead"
+          note: "semantic TCP-ENO suboptions: tep_variable_data"
+      response_class:
+        positive: RST-ACK from PortA
+        negative: anything else
+    - id: F4.15.dup_canonical_same
+      skeleton: SYN
+      actions:
+        - action: modify
+          option:
+            layer: tcp
+            kind: 69
+            length: 3
+            data: "00"
+          note: canonical TCP-ENO (length=3, contents=zeros)
+        - action: duplicate
+          option_ref:
+            kind: 69
+          note: second TCP-ENO — byte-identical clone
+      response_class:
+        positive: RST-ACK from PortA
+        negative: anything else
+    - id: F4.15.dup_canonical_first_length_below_min
+      skeleton: SYN
+      actions:
+        - action: modify
+          option:
+            layer: tcp
+            kind: 69
+            length: 3
+            data: "00"
+          note: canonical TCP-ENO (length=3, contents=zeros)
+        - action: modify
+          option:
+            layer: tcp
+            kind: 69
+            length: 1
+          note: "mutation: length=1 — below 2-byte minimum"
+      response_class:
+        positive: RST-ACK from PortA
+        negative: anything else
+    - id: F4.15.dup_mutation_first_length_below_min
+      skeleton: SYN
+      actions:
+        - action: modify
+          option:
+            layer: tcp
+            kind: 69
+            length: 1
+          note: "mutation: length=1 — below 2-byte minimum"
+        - action: modify
+          option:
+            layer: tcp
+            kind: 69
+            length: 3
+            data: "00"
+          note: canonical TCP-ENO (length=3, contents=zeros)
+      response_class:
+        positive: RST-ACK from PortA
+        negative: anything else
+    - id: F4.15.dup_canonical_first_data_mutation
+      skeleton: SYN
+      actions:
+        - action: modify
+          option:
+            layer: tcp
+            kind: 69
+            length: 3
+            data: "00"
+          note: canonical TCP-ENO (length=3, contents=zeros)
+        - action: modify
+          option:
+            layer: tcp
+            kind: 69
+            length: 3
+            data: "21"
+          note: second TCP-ENO - TEP identifier 0x21
+      response_class:
+        positive: RST-ACK from PortA
+        negative: anything else
+    - id: F4.15.dup_mutation_first_data_mutation
+      skeleton: SYN
+      actions:
+        - action: modify
+          option:
+            layer: tcp
+            kind: 69
+            length: 3
+            data: "21"
+          note: second TCP-ENO - TEP identifier 0x21
+        - action: modify
+          option:
+            layer: tcp
+            kind: 69
+            length: 3
+            data: "00"
+          note: canonical TCP-ENO (length=3, contents=zeros)
+      response_class:
+        positive: RST-ACK from PortA
+        negative: anything else

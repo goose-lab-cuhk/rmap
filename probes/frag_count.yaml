@@ -1,0 +1,51 @@
+family: F5.1
+name: frag_count
+region: R5_ip_fragment
+hypothesis: "How many fragments does the reassembly buffer accept? Delivered in order (offset 0 first, final MF=0 fragment last) so the fragment COUNT is the only factor — out-of-order delivery is isolated in F5.2. The first fragment is header-bearing (16 bytes, holding the TCP flags) for counts 2–4, so an RFC 1858 tiny-fragment filter can't drop them for the wrong reason; count_5 is the maximum split (5×8) and unavoidably has an 8-byte first fragment, kept as the tiny-first / max-fragmentation extreme. The 40-byte segment yields at most 5 pieces (8-byte min × 5), so the count axis spans 2..5."
+generated_at: "2026-07-09T13:08:45Z"
+generator_version: probegrammar 0.1.0
+probes:
+    - id: F5.1.count_2
+      skeleton: SYN
+      actions:
+        - action: split
+          fragments: 2
+          alignment: multiple_of_8
+          delivery_order: in_order
+          note: 2 fragments, in-order delivery
+      response_class:
+        positive: RST-ACK from PortA
+        negative: anything else
+    - id: F5.1.count_3
+      skeleton: SYN
+      actions:
+        - action: split
+          fragments: 3
+          alignment: multiple_of_8
+          delivery_order: in_order
+          note: 3 fragments, in-order delivery
+      response_class:
+        positive: RST-ACK from PortA
+        negative: anything else
+    - id: F5.1.count_4
+      skeleton: SYN
+      actions:
+        - action: split
+          fragments: 4
+          alignment: multiple_of_8
+          delivery_order: in_order
+          note: 4 fragments, in-order delivery
+      response_class:
+        positive: RST-ACK from PortA
+        negative: anything else
+    - id: F5.1.count_5
+      skeleton: SYN
+      actions:
+        - action: split
+          fragments: 5
+          alignment: multiple_of_8
+          delivery_order: in_order
+          note: 5 fragments, in-order delivery
+      response_class:
+        positive: RST-ACK from PortA
+        negative: anything else

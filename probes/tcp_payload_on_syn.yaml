@@ -1,0 +1,17 @@
+family: F3.10
+name: tcp_payload_on_syn
+region: R3_tcp_header
+hypothesis: Closed-state response to SYN carrying a TCP payload. RFC 793 §3.4 is ambiguous on whether a SYN may carry data; RFC 7413 TFO legitimises one case. Tests parser-ambiguity only — payload stays small (8 bytes) so path-MTU / middlebox fragmentation cannot confound the signal.
+generated_at: "2026-07-08T16:17:40Z"
+generator_version: probegrammar 0.1.0
+probes:
+    - id: F3.10.payload_present
+      skeleton: SYN
+      actions:
+        - action: modify
+          payload_size: 8
+          payload_data: "0000000000000000"
+          note: 8-byte zero-fill payload — tests SYN+data parser ambiguity
+      response_class:
+        positive: RST-ACK from PortA
+        negative: anything else

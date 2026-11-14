@@ -1,0 +1,40 @@
+family: F5.2
+name: frag_order
+region: R5_ip_fragment
+hypothesis: OOO reassembly tolerance. Most stacks handle reverse; some embedded ones do not.
+generated_at: "2026-07-08T16:17:40Z"
+generator_version: probegrammar 0.1.0
+probes:
+    - id: F5.2.in_order
+      skeleton: SYN
+      actions:
+        - action: split
+          fragments: 2
+          alignment: multiple_of_8
+          delivery_order: in_order
+          note: baseline
+      response_class:
+        positive: RST-ACK from PortA
+        negative: anything else
+    - id: F5.2.reverse
+      skeleton: SYN
+      actions:
+        - action: split
+          fragments: 2
+          alignment: multiple_of_8
+          delivery_order: reverse
+          note: F2 then F1
+      response_class:
+        positive: RST-ACK from PortA
+        negative: anything else
+    - id: F5.2.final_first
+      skeleton: SYN
+      actions:
+        - action: split
+          fragments: 3
+          alignment: multiple_of_8
+          delivery_order: final_first
+          note: MF=0 fragment first
+      response_class:
+        positive: RST-ACK from PortA
+        negative: anything else

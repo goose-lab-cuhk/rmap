@@ -1,0 +1,35 @@
+family: F3.9
+name: tcp_ack_coupling
+region: R3_tcp_header
+hypothesis: RFC 9293 §3.1 says the ack number is meaningful iff the ACK flag is set.
+generated_at: "2026-07-08T16:17:40Z"
+generator_version: probegrammar 0.1.0
+probes:
+    - id: F3.9.ack_set_no_flag
+      skeleton: SYN
+      actions:
+        - action: modify
+          target: tcp.flags
+          value: 2
+          note: ACK=0, ack≠0 — violation, ack should be ignored per RFC
+        - action: modify
+          target: tcp.ack
+          value: 3735928559
+          note: ACK=0, ack≠0 — violation, ack should be ignored per RFC
+      response_class:
+        positive: RST-ACK from PortA
+        negative: anything else
+    - id: F3.9.consistent
+      skeleton: SYN
+      actions:
+        - action: modify
+          target: tcp.flags
+          value: 18
+          note: ACK=1, ack meaningful — receiver should echo into RST.seq
+        - action: modify
+          target: tcp.ack
+          value: 3405691582
+          note: ACK=1, ack meaningful — receiver should echo into RST.seq
+      response_class:
+        positive: RST-ACK from PortA
+        negative: anything else

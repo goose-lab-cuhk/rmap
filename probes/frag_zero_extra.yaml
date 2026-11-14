@@ -1,0 +1,17 @@
+family: F5.8
+name: frag_zero_extra
+region: R5_ip_fragment
+hypothesis: Extra zero-payload fragment after reassembly is complete.
+generated_at: "2026-07-08T16:17:40Z"
+generator_version: probegrammar 0.1.0
+probes:
+    - id: F5.8.extra_zero
+      skeleton: SYN
+      actions:
+        - action: insert
+          payload_size: 0
+          fragments: 1
+          note: extra zero-length fragment after reassembly complete
+      response_class:
+        positive: RST-ACK from PortA
+        negative: anything else

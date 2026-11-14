@@ -1,0 +1,197 @@
+family: F6.1
+name: overlap_geometry
+region: R6_tcp_overlap
+hypothesis: "Overlap policy across the 9 overlapping Allen relations: two competing fragments — a valid A and a corrupt B, whose edges vary per relation (during, starts, overlaps, contains, …) — plus a valid tail C=[32,40). A∩B always straddles the TCP checksum; keeping B (last-wins) fails it → TIMEOUT, keeping A (first-wins) → RST, RFC 5722 = drop. Checksum signaling. Each relation also has a _rev variant that sends the corrupt fragment first; comparing a relation with its _rev separates first-wins from last-wins and exposes any per-relation policy differences."
+generated_at: "2026-07-09T17:34:58Z"
+generator_version: probegrammar 0.1.0
+probes:
+    - id: F6.1.no_overlap_control
+      skeleton: SYN
+      actions:
+        - action: duplicate
+          geometry: no_overlap_control
+          signaling: checksum
+          note: overlap geometry no_overlap_control
+      response_class:
+        positive: RST-ACK from PortA
+        negative: anything else
+    - id: F6.1.lshort_rshort
+      skeleton: SYN
+      actions:
+        - action: duplicate
+          geometry: lshort_rshort
+          signaling: checksum
+          note: overlap geometry lshort_rshort
+      response_class:
+        positive: RST-ACK from PortA
+        negative: anything else
+    - id: F6.1.lshort_requal
+      skeleton: SYN
+      actions:
+        - action: duplicate
+          geometry: lshort_requal
+          signaling: checksum
+          note: overlap geometry lshort_requal
+      response_class:
+        positive: RST-ACK from PortA
+        negative: anything else
+    - id: F6.1.lshort_rlong
+      skeleton: SYN
+      actions:
+        - action: duplicate
+          geometry: lshort_rlong
+          signaling: checksum
+          note: overlap geometry lshort_rlong
+      response_class:
+        positive: RST-ACK from PortA
+        negative: anything else
+    - id: F6.1.lequal_rshort
+      skeleton: SYN
+      actions:
+        - action: duplicate
+          geometry: lequal_rshort
+          signaling: checksum
+          note: overlap geometry lequal_rshort
+      response_class:
+        positive: RST-ACK from PortA
+        negative: anything else
+    - id: F6.1.lequal_requal
+      skeleton: SYN
+      actions:
+        - action: duplicate
+          geometry: lequal_requal
+          signaling: checksum
+          note: overlap geometry lequal_requal
+      response_class:
+        positive: RST-ACK from PortA
+        negative: anything else
+    - id: F6.1.lequal_rlong
+      skeleton: SYN
+      actions:
+        - action: duplicate
+          geometry: lequal_rlong
+          signaling: checksum
+          note: overlap geometry lequal_rlong
+      response_class:
+        positive: RST-ACK from PortA
+        negative: anything else
+    - id: F6.1.llong_rshort
+      skeleton: SYN
+      actions:
+        - action: duplicate
+          geometry: llong_rshort
+          signaling: checksum
+          note: overlap geometry llong_rshort
+      response_class:
+        positive: RST-ACK from PortA
+        negative: anything else
+    - id: F6.1.llong_requal
+      skeleton: SYN
+      actions:
+        - action: duplicate
+          geometry: llong_requal
+          signaling: checksum
+          note: overlap geometry llong_requal
+      response_class:
+        positive: RST-ACK from PortA
+        negative: anything else
+    - id: F6.1.llong_rlong
+      skeleton: SYN
+      actions:
+        - action: duplicate
+          geometry: llong_rlong
+          signaling: checksum
+          note: overlap geometry llong_rlong
+      response_class:
+        positive: RST-ACK from PortA
+        negative: anything else
+    - id: F6.1.lshort_rshort_rev
+      skeleton: SYN
+      actions:
+        - action: duplicate
+          geometry: lshort_rshort_rev
+          signaling: checksum
+          note: overlap geometry lshort_rshort_rev
+      response_class:
+        positive: RST-ACK from PortA
+        negative: anything else
+    - id: F6.1.lshort_requal_rev
+      skeleton: SYN
+      actions:
+        - action: duplicate
+          geometry: lshort_requal_rev
+          signaling: checksum
+          note: overlap geometry lshort_requal_rev
+      response_class:
+        positive: RST-ACK from PortA
+        negative: anything else
+    - id: F6.1.lshort_rlong_rev
+      skeleton: SYN
+      actions:
+        - action: duplicate
+          geometry: lshort_rlong_rev
+          signaling: checksum
+          note: overlap geometry lshort_rlong_rev
+      response_class:
+        positive: RST-ACK from PortA
+        negative: anything else
+    - id: F6.1.lequal_rshort_rev
+      skeleton: SYN
+      actions:
+        - action: duplicate
+          geometry: lequal_rshort_rev
+          signaling: checksum
+          note: overlap geometry lequal_rshort_rev
+      response_class:
+        positive: RST-ACK from PortA
+        negative: anything else
+    - id: F6.1.lequal_requal_rev
+      skeleton: SYN
+      actions:
+        - action: duplicate
+          geometry: lequal_requal_rev
+          signaling: checksum
+          note: overlap geometry lequal_requal_rev
+      response_class:
+        positive: RST-ACK from PortA
+        negative: anything else
+    - id: F6.1.lequal_rlong_rev
+      skeleton: SYN
+      actions:
+        - action: duplicate
+          geometry: lequal_rlong_rev
+          signaling: checksum
+          note: overlap geometry lequal_rlong_rev
+      response_class:
+        positive: RST-ACK from PortA
+        negative: anything else
+    - id: F6.1.llong_rshort_rev
+      skeleton: SYN
+      actions:
+        - action: duplicate
+          geometry: llong_rshort_rev
+          signaling: checksum
+          note: overlap geometry llong_rshort_rev
+      response_class:
+        positive: RST-ACK from PortA
+        negative: anything else
+    - id: F6.1.llong_requal_rev
+      skeleton: SYN
+      actions:
+        - action: duplicate
+          geometry: llong_requal_rev
+          signaling: checksum
+          note: overlap geometry llong_requal_rev
+      response_class:
+        positive: RST-ACK from PortA
+        negative: anything else
+    - id: F6.1.llong_rlong_rev
+      skeleton: SYN
+      actions:
+        - action: duplicate
+          geometry: llong_rlong_rev
+          signaling: checksum
+          note: overlap geometry llong_rlong_rev
+      response_class:
+        positive: RST-ACK from PortA
+        negative: anything else

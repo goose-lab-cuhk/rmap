@@ -1,0 +1,579 @@
+family: F2.4
+name: ip_opt_timestamp
+region: R2_ip_option
+hypothesis: "Internet Timestamp option (kind=68) handling across the four header sub-fields: length, pointer, overflow, and flag. Slot bytes are zero-fill — slot content is not a probe axis because the catalog has no anatomy for 32-bit timestamps."
+auxiliary: true
+generated_at: "2026-07-08T16:17:40Z"
+generator_version: probegrammar 0.1.0
+probes:
+    - id: F2.4.length_zero
+      description: TS with length=0 (C.1), pointer/oflw/flag canonical.
+      skeleton: SYN
+      actions:
+        - action: modify
+          option:
+            layer: ip
+            kind: 68
+            length: 0
+            pointer: 5
+            slot_type: timestamp_slot
+            bytes_per_slot: 4
+          note: length=C.1 (0), other axes canonical
+      response_class:
+        positive: RST-ACK from PortA
+        negative: anything else
+    - id: F2.4.length_below_minimum
+      description: TS with length=3 (C.2), pointer/oflw/flag canonical.
+      skeleton: SYN
+      actions:
+        - action: modify
+          option:
+            layer: ip
+            kind: 68
+            length: 3
+            pointer: 5
+            slot_type: timestamp_slot
+            bytes_per_slot: 4
+          note: length=C.2 (3), other axes canonical
+      response_class:
+        positive: RST-ACK from PortA
+        negative: anything else
+    - id: F2.4.length_exactly_min
+      description: TS with length=4 (C.3), pointer/oflw/flag canonical.
+      skeleton: SYN
+      actions:
+        - action: modify
+          option:
+            layer: ip
+            kind: 68
+            length: 4
+            pointer: 5
+            data: "00"
+            slot_type: timestamp_slot
+            bytes_per_slot: 4
+          note: length=C.3 (4), other axes canonical
+      response_class:
+        positive: RST-ACK from PortA
+        negative: anything else
+    - id: F2.4.length_min_plus_one_unit
+      description: TS with length=8 (C.4), pointer/oflw/flag canonical.
+      skeleton: SYN
+      actions:
+        - action: modify
+          option:
+            layer: ip
+            kind: 68
+            length: 8
+            pointer: 5
+            data: "0000000000"
+            slot_type: timestamp_slot
+            bytes_per_slot: 4
+            slot_count: 1
+          note: length=C.4 (8), other axes canonical
+      response_class:
+        positive: RST-ACK from PortA
+        negative: anything else
+    - id: F2.4.length_canonical
+      description: TS with length=12 (C.5), pointer/oflw/flag canonical.
+      skeleton: SYN
+      actions:
+        - action: modify
+          option:
+            layer: ip
+            kind: 68
+            length: 12
+            pointer: 5
+            data: "000000000000000000"
+            slot_type: timestamp_slot
+            bytes_per_slot: 4
+            slot_count: 2
+          note: length=C.5 (12), other axes canonical
+      response_class:
+        positive: RST-ACK from PortA
+        negative: anything else
+    - id: F2.4.length_max_fitting
+      description: TS with length=38 (C.6) over a fixed 9-slot body; only the declared length byte varies.
+      skeleton: SYN
+      actions:
+        - action: modify
+          option:
+            layer: ip
+            kind: 68
+            length: 38
+            pointer: 5
+            data: "00000000000000000000000000000000000000000000000000000000000000000000000000"
+            slot_type: timestamp_slot
+            bytes_per_slot: 4
+            slot_count: 9
+          note: length=C.6 (38) over a fixed 9-slot body — only declared length varies
+      response_class:
+        positive: RST-ACK from PortA
+        negative: anything else
+    - id: F2.4.length_area_max
+      description: TS with length=39 (C.7) over a fixed 9-slot body; only the declared length byte varies.
+      skeleton: SYN
+      actions:
+        - action: modify
+          option:
+            layer: ip
+            kind: 68
+            length: 39
+            pointer: 5
+            data: "00000000000000000000000000000000000000000000000000000000000000000000000000"
+            slot_type: timestamp_slot
+            bytes_per_slot: 4
+            slot_count: 9
+          note: length=C.7 (39) over a fixed 9-slot body — only declared length varies
+      response_class:
+        positive: RST-ACK from PortA
+        negative: anything else
+    - id: F2.4.length_area_overflow
+      description: TS with length=40 (C.8) over a fixed 9-slot body; only the declared length byte varies.
+      skeleton: SYN
+      actions:
+        - action: modify
+          option:
+            layer: ip
+            kind: 68
+            length: 40
+            pointer: 5
+            data: "00000000000000000000000000000000000000000000000000000000000000000000000000"
+            slot_type: timestamp_slot
+            bytes_per_slot: 4
+            slot_count: 9
+          note: length=C.8 (40) over a fixed 9-slot body — only declared length varies
+      response_class:
+        positive: RST-ACK from PortA
+        negative: anything else
+    - id: F2.4.pointer_zero
+      description: TS with pointer=0 (D.1), length/oflw/flag canonical.
+      skeleton: SYN
+      actions:
+        - action: modify
+          option:
+            layer: ip
+            kind: 68
+            length: 12
+            pointer: 0
+            data: "000000000000000000"
+            slot_type: timestamp_slot
+            bytes_per_slot: 4
+            slot_count: 2
+          note: pointer=D.1 (0), other axes canonical
+      response_class:
+        positive: RST-ACK from PortA
+        negative: anything else
+    - id: F2.4.pointer_below_min
+      description: TS with pointer=4 (D.2), length/oflw/flag canonical.
+      skeleton: SYN
+      actions:
+        - action: modify
+          option:
+            layer: ip
+            kind: 68
+            length: 12
+            pointer: 4
+            data: "000000000000000000"
+            slot_type: timestamp_slot
+            bytes_per_slot: 4
+            slot_count: 2
+          note: pointer=D.2 (4), other axes canonical
+      response_class:
+        positive: RST-ACK from PortA
+        negative: anything else
+    - id: F2.4.pointer_below_max
+      description: TS with pointer=39 (D.4), length/oflw/flag canonical.
+      skeleton: SYN
+      actions:
+        - action: modify
+          option:
+            layer: ip
+            kind: 68
+            length: 12
+            pointer: 39
+            data: "000000000000000000"
+            slot_type: timestamp_slot
+            bytes_per_slot: 4
+            slot_count: 2
+          note: pointer=D.4 (39), other axes canonical
+      response_class:
+        positive: RST-ACK from PortA
+        negative: anything else
+    - id: F2.4.pointer_at_end
+      description: TS with pointer=41 (D.5), length/oflw/flag canonical.
+      skeleton: SYN
+      actions:
+        - action: modify
+          option:
+            layer: ip
+            kind: 68
+            length: 12
+            pointer: 41
+            data: "000000000000000000"
+            slot_type: timestamp_slot
+            bytes_per_slot: 4
+            slot_count: 2
+          note: pointer=D.5 (41), other axes canonical
+      response_class:
+        positive: RST-ACK from PortA
+        negative: anything else
+    - id: F2.4.pointer_misaligned
+      description: TS with pointer=6 (D.8), length/oflw/flag canonical.
+      skeleton: SYN
+      actions:
+        - action: modify
+          option:
+            layer: ip
+            kind: 68
+            length: 12
+            pointer: 6
+            data: "000000000000000000"
+            slot_type: timestamp_slot
+            bytes_per_slot: 4
+            slot_count: 2
+          note: pointer=D.8 (6), other axes canonical
+      response_class:
+        positive: RST-ACK from PortA
+        negative: anything else
+    - id: F2.4.overflow_nonzero
+      description: Sender claims overflow=5 — anomalous (overflow normally only set by routers).
+      skeleton: SYN
+      actions:
+        - action: modify
+          option:
+            layer: ip
+            kind: 68
+            length: 12
+            pointer: 5
+            data: "500000000000000000"
+            slot_type: timestamp_slot
+            bytes_per_slot: 4
+            slot_count: 2
+          note: "overflow=5 — sender claims 5 routers couldn't add timestamps"
+      response_class:
+        positive: RST-ACK from PortA
+        negative: anything else
+    - id: F2.4.overflow_max
+      description: Overflow=15 — 4-bit saturated; per RFC, packet should be dropped.
+      skeleton: SYN
+      actions:
+        - action: modify
+          option:
+            layer: ip
+            kind: 68
+            length: 12
+            pointer: 5
+            data: "f00000000000000000"
+            slot_type: timestamp_slot
+            bytes_per_slot: 4
+            slot_count: 2
+          note: overflow=15 — 4-bit saturated; per RFC, packet should be dropped
+      response_class:
+        positive: RST-ACK from PortA
+        negative: anything else
+    - id: F2.4.flag_ip_ts
+      description: Flag=1 — receiver should interpret slots as 8-byte addr+timestamp pairs.
+      skeleton: SYN
+      actions:
+        - action: modify
+          option:
+            layer: ip
+            kind: 68
+            length: 12
+            pointer: 5
+            data: "010000000000000000"
+            slot_type: addr_ts_pair
+            bytes_per_slot: 8
+            slot_count: 1
+          note: flag=1 — receiver expects 8-byte (addr+ts) slots
+      response_class:
+        positive: RST-ACK from PortA
+        negative: anything else
+    - id: F2.4.flag_prespecified
+      description: Flag=3 — prespecified-address mode; receiver writes timestamp only if its IP matches a slot.
+      skeleton: SYN
+      actions:
+        - action: modify
+          option:
+            layer: ip
+            kind: 68
+            length: 12
+            pointer: 5
+            data: "030000000000000000"
+            slot_type: prespec_addr_ts_pair
+            bytes_per_slot: 8
+            slot_count: 1
+          note: flag=3 — receiver fills timestamp only if its IP matches a prespecified slot
+      response_class:
+        positive: RST-ACK from PortA
+        negative: anything else
+    - id: F2.4.flag_reserved_2
+      description: Flag=2 — reserved/undefined value per RFC 791.
+      skeleton: SYN
+      actions:
+        - action: modify
+          option:
+            layer: ip
+            kind: 68
+            length: 12
+            pointer: 5
+            data: "020000000000000000"
+            slot_type: timestamp_slot_reserved_flag
+            bytes_per_slot: 4
+            slot_count: 2
+          note: flag=2 — not defined by RFC 791; tests reserved-value handling
+      response_class:
+        positive: RST-ACK from PortA
+        negative: anything else
+    - id: F2.4.flag_reserved_15
+      description: Flag=15 — 4-bit saturated, reserved/undefined value.
+      skeleton: SYN
+      actions:
+        - action: modify
+          option:
+            layer: ip
+            kind: 68
+            length: 12
+            pointer: 5
+            data: "f10000000000000000"
+            slot_type: addr_ts_pair
+            bytes_per_slot: 8
+            slot_count: 1
+          note: flag=15 — undefined; tests max-value reserved-flag handling
+      response_class:
+        positive: RST-ACK from PortA
+        negative: anything else
+    - id: F2.4.flag_ip_ts_truncated_slot
+      description: Flag=1 expects 8-byte slots but length=8 provides only 4 slot bytes — half slot.
+      skeleton: SYN
+      actions:
+        - action: modify
+          option:
+            layer: ip
+            kind: 68
+            length: 8
+            pointer: 5
+            data: "0100000000"
+            slot_type: addr_ts_pair
+            bytes_per_slot: 8
+          note: flag=1 (8-byte slots) but length=8 leaves only 4 slot bytes — half a slot
+      response_class:
+        positive: RST-ACK from PortA
+        negative: anything else
+    - id: F2.4.length_lies_longer
+      description: Declared length=12 but only 5 body bytes follow — receiver reads past option end.
+      skeleton: SYN
+      actions:
+        - action: modify
+          option:
+            layer: ip
+            kind: 68
+            length: 12
+            pointer: 5
+            data: "0000000000"
+            slot_type: timestamp_slot
+            bytes_per_slot: 4
+            slot_count: 1
+          note: length=12 declared but only 5 body bytes — receiver reading past option end
+      response_class:
+        positive: RST-ACK from PortA
+        negative: anything else
+    - id: F2.4.length_lies_shorter
+      description: Declared length=8, but the surplus is a genuine second timestamp — a length-trusting parser re-parses the trailing bytes as a real next option (kind=68), not EOL.
+      skeleton: SYN
+      actions:
+        - action: modify
+          option:
+            layer: ip
+            kind: 68
+            length: 8
+            pointer: 5
+            data: "000000000044080500deadbeef"
+            slot_type: timestamp_slot
+            bytes_per_slot: 4
+            slot_count: 1
+          note: length=8 declared; surplus = a well-formed second timestamp (44 08 ...) so the trailing bytes re-parse as the next option instead of collapsing to EOL
+      response_class:
+        positive: RST-ACK from PortA
+        negative: anything else
+    - id: F2.4.pointer_lies_past_length
+      description: Length=8 but pointer=9 (length+1) — well-formed option, but pointer points past its own end.
+      skeleton: SYN
+      actions:
+        - action: modify
+          option:
+            layer: ip
+            kind: 68
+            length: 8
+            pointer: 9
+            data: "0000000000"
+            slot_type: timestamp_slot
+            bytes_per_slot: 4
+            slot_count: 1
+          note: "length=8 (slots end at byte 8) but pointer=9 — points past option's own end"
+      response_class:
+        positive: RST-ACK from PortA
+        negative: anything else
+    - id: F2.4.dup_canonical_same
+      description: Two byte-identical canonical TS options — tests dedup tolerance.
+      skeleton: SYN
+      actions:
+        - action: modify
+          option:
+            layer: ip
+            kind: 68
+            length: 8
+            pointer: 5
+            data: "0000000000"
+            slot_type: timestamp_slot
+            bytes_per_slot: 4
+            slot_count: 1
+          note: canonical TS (length=8, pointer=5, oflw=flag=0, 1 zero slot)
+        - action: duplicate
+          option_ref:
+            kind: 68
+          note: second TS — byte-identical clone via DUPLICATE verb
+      response_class:
+        positive: RST-ACK from PortA
+        negative: anything else
+    - id: F2.4.dup_canonical_different
+      description: Two well-formed TS options with different lengths (8 vs 12) — same kind, different sizes.
+      skeleton: SYN
+      actions:
+        - action: modify
+          option:
+            layer: ip
+            kind: 68
+            length: 8
+            pointer: 5
+            data: "0000000000"
+            slot_type: timestamp_slot
+            bytes_per_slot: 4
+            slot_count: 1
+          note: canonical TS (length=8, pointer=5, oflw=flag=0, 1 zero slot)
+        - action: modify
+          option:
+            layer: ip
+            kind: 68
+            length: 12
+            pointer: 5
+            data: "000000000000000000"
+            slot_type: timestamp_slot
+            bytes_per_slot: 4
+            slot_count: 2
+          note: second TS — length=12 (family canonical), 2 slots
+      response_class:
+        positive: RST-ACK from PortA
+        negative: anything else
+    - id: F2.4.dup_canonical_first_length_zero
+      description: Canonical TS, then length=0 TS — does the second-position anomaly poison the first?
+      skeleton: SYN
+      actions:
+        - action: modify
+          option:
+            layer: ip
+            kind: 68
+            length: 8
+            pointer: 5
+            data: "0000000000"
+            slot_type: timestamp_slot
+            bytes_per_slot: 4
+            slot_count: 1
+          note: canonical TS (length=8, pointer=5, oflw=flag=0, 1 zero slot)
+        - action: modify
+          option:
+            layer: ip
+            kind: 68
+            length: 0
+            pointer: 5
+            slot_type: timestamp_slot
+            bytes_per_slot: 4
+          note: "mutation: length=0 — degenerate"
+      response_class:
+        positive: RST-ACK from PortA
+        negative: anything else
+    - id: F2.4.dup_canonical_first_pointer_zero
+      description: Canonical TS, then pointer=0 TS.
+      skeleton: SYN
+      actions:
+        - action: modify
+          option:
+            layer: ip
+            kind: 68
+            length: 8
+            pointer: 5
+            data: "0000000000"
+            slot_type: timestamp_slot
+            bytes_per_slot: 4
+            slot_count: 1
+          note: canonical TS (length=8, pointer=5, oflw=flag=0, 1 zero slot)
+        - action: modify
+          option:
+            layer: ip
+            kind: 68
+            length: 8
+            pointer: 0
+            data: "0000000000"
+            slot_type: timestamp_slot
+            bytes_per_slot: 4
+            slot_count: 1
+          note: "mutation: pointer=0 — RFC-illegal"
+      response_class:
+        positive: RST-ACK from PortA
+        negative: anything else
+    - id: F2.4.dup_mutation_first_length_zero
+      description: Length=0 TS first, then canonical TS — does the receiver recover from the early anomaly?
+      skeleton: SYN
+      actions:
+        - action: modify
+          option:
+            layer: ip
+            kind: 68
+            length: 0
+            pointer: 5
+            slot_type: timestamp_slot
+            bytes_per_slot: 4
+          note: "mutation: length=0 — degenerate"
+        - action: modify
+          option:
+            layer: ip
+            kind: 68
+            length: 8
+            pointer: 5
+            data: "0000000000"
+            slot_type: timestamp_slot
+            bytes_per_slot: 4
+            slot_count: 1
+          note: canonical TS (length=8, pointer=5, oflw=flag=0, 1 zero slot)
+      response_class:
+        positive: RST-ACK from PortA
+        negative: anything else
+    - id: F2.4.dup_mutation_first_pointer_zero
+      description: Pointer=0 TS first, then canonical TS.
+      skeleton: SYN
+      actions:
+        - action: modify
+          option:
+            layer: ip
+            kind: 68
+            length: 8
+            pointer: 0
+            data: "0000000000"
+            slot_type: timestamp_slot
+            bytes_per_slot: 4
+            slot_count: 1
+          note: "mutation: pointer=0 — RFC-illegal"
+        - action: modify
+          option:
+            layer: ip
+            kind: 68
+            length: 8
+            pointer: 5
+            data: "0000000000"
+            slot_type: timestamp_slot
+            bytes_per_slot: 4
+            slot_count: 1
+          note: canonical TS (length=8, pointer=5, oflw=flag=0, 1 zero slot)
+      response_class:
+        positive: RST-ACK from PortA
+        negative: anything else

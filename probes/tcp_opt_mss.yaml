@@ -1,0 +1,169 @@
+family: F4.1
+name: tcp_opt_mss
+region: R4_tcp_option
+hypothesis: "MSS handling (kind=2): length anomalies, data variants, and dedup behavior. Probes generated via for-loops over catalog classes."
+generated_at: "2026-07-08T16:17:40Z"
+generator_version: probegrammar 0.1.0
+probes:
+    - id: F4.1.length_zero
+      description: MSS with length=0 (C.1), self-consistent (value sized to the declared length).
+      skeleton: SYN
+      actions:
+        - action: modify
+          option:
+            layer: tcp
+            kind: 2
+            length: 0
+          note: length=C.1 (0), self-consistent MSS of that length
+      response_class:
+        positive: RST-ACK from PortA
+        negative: anything else
+    - id: F4.1.length_area_overflow
+      description: MSS with length=5 (C.8), self-consistent (value sized to the declared length).
+      skeleton: SYN
+      actions:
+        - action: modify
+          option:
+            layer: tcp
+            kind: 2
+            length: 5
+            data: "05b400"
+          note: length=C.8 (5), self-consistent MSS of that length
+      response_class:
+        positive: RST-ACK from PortA
+        negative: anything else
+    - id: F4.1.value_zero
+      description: MSS with scalar value=0 (A.1).
+      skeleton: SYN
+      actions:
+        - action: modify
+          option:
+            layer: tcp
+            kind: 2
+            length: 4
+            data: "0000"
+          note: MSS semantic value=A.1
+      response_class:
+        positive: RST-ACK from PortA
+        negative: anything else
+    - id: F4.1.value_representable_max
+      description: MSS with scalar value=65535 (A.7).
+      skeleton: SYN
+      actions:
+        - action: modify
+          option:
+            layer: tcp
+            kind: 2
+            length: 4
+            data: "ffff"
+          note: MSS semantic value=A.7
+      response_class:
+        positive: RST-ACK from PortA
+        negative: anything else
+    - id: F4.1.drop_existing
+      skeleton: SYN
+      actions:
+        - action: drop
+          option_ref:
+            kind: 2
+          note: drop the canonical MSS option
+      response_class:
+        positive: RST-ACK from PortA
+        negative: anything else
+    - id: F4.1.dup_canonical_same
+      skeleton: SYN
+      actions:
+        - action: modify
+          option:
+            layer: tcp
+            kind: 2
+            length: 4
+            data: "05b4"
+          note: canonical MSS (length=4, value=1460)
+        - action: duplicate
+          option_ref:
+            kind: 2
+          note: second MSS — byte-identical clone
+      response_class:
+        positive: RST-ACK from PortA
+        negative: anything else
+    - id: F4.1.dup_canonical_first_length_below_min
+      skeleton: SYN
+      actions:
+        - action: modify
+          option:
+            layer: tcp
+            kind: 2
+            length: 4
+            data: "05b4"
+          note: canonical MSS (length=4, value=1460)
+        - action: modify
+          option:
+            layer: tcp
+            kind: 2
+            length: 3
+            data: "05"
+          note: "mutation: length=3 — truncated below RFC minimum (self-consistent)"
+      response_class:
+        positive: RST-ACK from PortA
+        negative: anything else
+    - id: F4.1.dup_canonical_first_value_max
+      skeleton: SYN
+      actions:
+        - action: modify
+          option:
+            layer: tcp
+            kind: 2
+            length: 4
+            data: "05b4"
+          note: canonical MSS (length=4, value=1460)
+        - action: modify
+          option:
+            layer: tcp
+            kind: 2
+            length: 4
+            data: "ffff"
+          note: "mutation: MSS value=65535"
+      response_class:
+        positive: RST-ACK from PortA
+        negative: anything else
+    - id: F4.1.dup_mutation_first_length_below_min
+      skeleton: SYN
+      actions:
+        - action: modify
+          option:
+            layer: tcp
+            kind: 2
+            length: 3
+            data: "05"
+          note: "mutation: length=3 — truncated below RFC minimum (self-consistent)"
+        - action: modify
+          option:
+            layer: tcp
+            kind: 2
+            length: 4
+            data: "05b4"
+          note: canonical MSS (length=4, value=1460)
+      response_class:
+        positive: RST-ACK from PortA
+        negative: anything else
+    - id: F4.1.dup_mutation_first_value_max
+      skeleton: SYN
+      actions:
+        - action: modify
+          option:
+            layer: tcp
+            kind: 2
+            length: 4
+            data: "ffff"
+          note: "mutation: MSS value=65535"
+        - action: modify
+          option:
+            layer: tcp
+            kind: 2
+            length: 4
+            data: "05b4"
+          note: canonical MSS (length=4, value=1460)
+      response_class:
+        positive: RST-ACK from PortA
+        negative: anything else

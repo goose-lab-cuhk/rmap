@@ -1,0 +1,47 @@
+family: F4.10
+name: tcp_opt_eol_shielding
+region: R4_tcp_option
+hypothesis: Does the parser stop at EOL? Strict parsers should ignore everything after.
+generated_at: "2026-07-08T16:17:40Z"
+generator_version: probegrammar 0.1.0
+probes:
+    - id: F4.10.eol_then_md5
+      description: EOL followed by MD5; strict parsers should stop at EOL and ignore MD5.
+      skeleton: SYN
+      actions:
+        - action: modify
+          option:
+            layer: tcp
+            kind: 0
+            length: 1
+          note: EOL inserted before shield-tested option
+        - action: modify
+          option:
+            layer: tcp
+            kind: 19
+            length: 18
+            data: "00000000000000000000000000000000"
+          note: MD5 option placed after EOL
+      response_class:
+        positive: RST-ACK from PortA
+        negative: anything else
+    - id: F4.10.eol_then_unknown
+      description: EOL followed by unknown kind 254; strict parsers should stop at EOL and ignore the unknown option.
+      skeleton: SYN
+      actions:
+        - action: modify
+          option:
+            layer: tcp
+            kind: 0
+            length: 1
+          note: EOL inserted before shield-tested option
+        - action: modify
+          option:
+            layer: tcp
+            kind: 254
+            length: 6
+            data: "00000000"
+          note: unknown kind 254 placed after EOL
+      response_class:
+        positive: RST-ACK from PortA
+        negative: anything else

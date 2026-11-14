@@ -1,0 +1,137 @@
+family: F4.12
+name: tcp_opt_sack_permitted
+region: R4_tcp_option
+hypothesis: SACK-Permitted (kind=4, RFC 2018) parser behavior. Fixed-length negotiation option generated from the shared TCP-option length situation list.
+generated_at: "2026-07-08T16:17:40Z"
+generator_version: probegrammar 0.1.0
+probes:
+    - id: F4.12.length_zero
+      description: SACK-Permitted with length=0 (C.1), body=zeros.
+      skeleton: SYN
+      actions:
+        - action: modify
+          option:
+            layer: tcp
+            kind: 4
+            length: 0
+          note: SACK-Permitted length=C.1 (0), body=zeros
+      response_class:
+        positive: RST-ACK from PortA
+        negative: anything else
+    - id: F4.12.length_canonical
+      description: SACK-Permitted with length=2 (C.5), body=zeros.
+      skeleton: SYN
+      actions:
+        - action: modify
+          option:
+            layer: tcp
+            kind: 4
+            length: 2
+          note: SACK-Permitted length=C.5 (2), body=zeros
+      response_class:
+        positive: RST-ACK from PortA
+        negative: anything else
+    - id: F4.12.length_area_overflow
+      description: SACK-Permitted with length=3 (C.8), body=zeros.
+      skeleton: SYN
+      actions:
+        - action: modify
+          option:
+            layer: tcp
+            kind: 4
+            length: 3
+            data: "00"
+          note: SACK-Permitted length=C.8 (3), body=zeros
+      response_class:
+        positive: RST-ACK from PortA
+        negative: anything else
+    - id: F4.12.dup_canonical_same
+      skeleton: SYN
+      actions:
+        - action: modify
+          option:
+            layer: tcp
+            kind: 4
+            length: 2
+          note: canonical SACK-Permitted (length=2, body=zeros)
+        - action: duplicate
+          option_ref:
+            kind: 4
+          note: second SACK-Permitted — byte-identical clone
+      response_class:
+        positive: RST-ACK from PortA
+        negative: anything else
+    - id: F4.12.dup_canonical_first_length_below_min
+      skeleton: SYN
+      actions:
+        - action: modify
+          option:
+            layer: tcp
+            kind: 4
+            length: 2
+          note: canonical SACK-Permitted (length=2, body=zeros)
+        - action: modify
+          option:
+            layer: tcp
+            kind: 4
+            length: 1
+          note: "mutation: length=1 — below 2-byte minimum"
+      response_class:
+        positive: RST-ACK from PortA
+        negative: anything else
+    - id: F4.12.dup_mutation_first_length_below_min
+      skeleton: SYN
+      actions:
+        - action: modify
+          option:
+            layer: tcp
+            kind: 4
+            length: 1
+          note: "mutation: length=1 — below 2-byte minimum"
+        - action: modify
+          option:
+            layer: tcp
+            kind: 4
+            length: 2
+          note: canonical SACK-Permitted (length=2, body=zeros)
+      response_class:
+        positive: RST-ACK from PortA
+        negative: anything else
+    - id: F4.12.dup_canonical_first_data_mutation
+      skeleton: SYN
+      actions:
+        - action: modify
+          option:
+            layer: tcp
+            kind: 4
+            length: 2
+          note: canonical SACK-Permitted (length=2, body=zeros)
+        - action: modify
+          option:
+            layer: tcp
+            kind: 4
+            length: 3
+            data: "00"
+          note: second SACK-Permitted - length=3, extra zero body byte
+      response_class:
+        positive: RST-ACK from PortA
+        negative: anything else
+    - id: F4.12.dup_mutation_first_data_mutation
+      skeleton: SYN
+      actions:
+        - action: modify
+          option:
+            layer: tcp
+            kind: 4
+            length: 3
+            data: "00"
+          note: second SACK-Permitted - length=3, extra zero body byte
+        - action: modify
+          option:
+            layer: tcp
+            kind: 4
+            length: 2
+          note: canonical SACK-Permitted (length=2, body=zeros)
+      response_class:
+        positive: RST-ACK from PortA
+        negative: anything else

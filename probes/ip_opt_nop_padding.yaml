@@ -1,0 +1,136 @@
+family: F2.9
+name: ip_opt_nop_padding
+region: R2_ip_option
+hypothesis: "NOP (kind=1) and EOL (kind=0) parser-control behavior, tested via two structural axes: (1) NOP × real option ordering and (2) NOP × EOL termination semantics. NOP count itself adds no signal (parsers handle N NOPs identically), so each probe uses the minimum NOPs needed to express its structural position."
+auxiliary: true
+generated_at: "2026-07-08T16:17:40Z"
+generator_version: probegrammar 0.1.0
+probes:
+    - id: F2.9.nop_leading_then_rr
+      skeleton: SYN
+      actions:
+        - action: modify
+          option:
+            layer: ip
+            kind: 1
+            length: 1
+          note: leading NOP before RR
+        - action: modify
+          option:
+            layer: ip
+            kind: 7
+            length: 15
+            pointer: 4
+            data: "000000000000000000000000"
+            slot_type: ipv4_address
+            bytes_per_slot: 4
+            slot_count: 3
+          note: canonical RR (length=15, 3 zero slots)
+      response_class:
+        positive: RST-ACK from PortA
+        negative: anything else
+    - id: F2.9.rr_then_nop_trailing
+      skeleton: SYN
+      actions:
+        - action: modify
+          option:
+            layer: ip
+            kind: 7
+            length: 15
+            pointer: 4
+            data: "000000000000000000000000"
+            slot_type: ipv4_address
+            bytes_per_slot: 4
+            slot_count: 3
+          note: canonical RR (length=15, 3 zero slots)
+        - action: modify
+          option:
+            layer: ip
+            kind: 1
+            length: 1
+          note: trailing NOP after RR
+        - action: modify
+          option:
+            layer: ip
+            kind: 0
+            length: 1
+          note: EOL terminator
+      response_class:
+        positive: RST-ACK from PortA
+        negative: anything else
+    - id: F2.9.rr_nop_rr_interleaved
+      skeleton: SYN
+      actions:
+        - action: modify
+          option:
+            layer: ip
+            kind: 7
+            length: 15
+            pointer: 4
+            data: "000000000000000000000000"
+            slot_type: ipv4_address
+            bytes_per_slot: 4
+            slot_count: 3
+          note: canonical RR (length=15, 3 zero slots)
+        - action: modify
+          option:
+            layer: ip
+            kind: 1
+            length: 1
+          note: NOP separator between two RR options
+        - action: modify
+          option:
+            layer: ip
+            kind: 7
+            length: 15
+            pointer: 4
+            data: "000000000000000000000000"
+            slot_type: ipv4_address
+            bytes_per_slot: 4
+            slot_count: 3
+          note: canonical RR (length=15, 3 zero slots)
+      response_class:
+        positive: RST-ACK from PortA
+        negative: anything else
+    - id: F2.9.nop_after_eol
+      skeleton: SYN
+      actions:
+        - action: modify
+          option:
+            layer: ip
+            kind: 0
+            length: 1
+          note: EOL — should terminate option processing
+        - action: modify
+          option:
+            layer: ip
+            kind: 1
+            length: 1
+          note: NOP after EOL — RFC says ignore; some parsers continue
+      response_class:
+        positive: RST-ACK from PortA
+        negative: anything else
+    - id: F2.9.nop_eol_nop_sandwich
+      skeleton: SYN
+      actions:
+        - action: modify
+          option:
+            layer: ip
+            kind: 1
+            length: 1
+          note: NOP before EOL — legal padding
+        - action: modify
+          option:
+            layer: ip
+            kind: 0
+            length: 1
+          note: EOL — terminates here
+        - action: modify
+          option:
+            layer: ip
+            kind: 1
+            length: 1
+          note: NOP after EOL — should be unreachable
+      response_class:
+        positive: RST-ACK from PortA
+        negative: anything else

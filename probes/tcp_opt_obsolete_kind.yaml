@@ -1,0 +1,33 @@
+family: F4.11
+name: tcp_opt_obsolete_kind
+region: R4_tcp_option
+hypothesis: Obsolete-kind handling (kind 6 SACK-Echo, kind 7 SACK-Echo-Reply). Tests whether the receiver retains any residual handler distinct from the generic unknown-kind path covered by F4.8.
+generated_at: "2026-07-08T16:17:40Z"
+generator_version: probegrammar 0.1.0
+probes:
+    - id: F4.11.kind_6_sack_echo
+      skeleton: SYN
+      actions:
+        - action: modify
+          option:
+            layer: tcp
+            kind: 6
+            length: 6
+            data: "deadbeef"
+          note: obsolete SACK Echo
+      response_class:
+        positive: RST-ACK from PortA
+        negative: anything else
+    - id: F4.11.kind_7_sack_echo_reply
+      skeleton: SYN
+      actions:
+        - action: modify
+          option:
+            layer: tcp
+            kind: 7
+            length: 6
+            data: "deadbeef"
+          note: obsolete SACK Echo Reply
+      response_class:
+        positive: RST-ACK from PortA
+        negative: anything else

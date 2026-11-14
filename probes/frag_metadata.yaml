@@ -1,0 +1,29 @@
+family: F5.7
+name: frag_metadata
+region: R5_ip_fragment
+hypothesis: MF / offset anomalies (both-MF=0, DF+MF).
+generated_at: "2026-07-08T16:17:40Z"
+generator_version: probegrammar 0.1.0
+probes:
+    - id: F5.7.both_mf_zero
+      skeleton: SYN
+      actions:
+        - action: split
+          fragments: 2
+          alignment: multiple_of_8
+          delivery_order: in_order
+          note: both fragments with MF=0
+      response_class:
+        positive: RST-ACK from PortA
+        negative: anything else
+    - id: F5.7.df_plus_mf
+      skeleton: SYN
+      actions:
+        - action: split
+          fragments: 2
+          alignment: multiple_of_8
+          delivery_order: in_order
+          note: fragments carrying DF+MF set
+      response_class:
+        positive: RST-ACK from PortA
+        negative: anything else

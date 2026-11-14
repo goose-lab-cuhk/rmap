@@ -1,0 +1,31 @@
+family: F5.4
+name: frag_alignment
+region: R5_ip_fragment
+hypothesis: Length-not-divisible-by-8 handling on non-final fragments.
+generated_at: "2026-07-08T16:17:40Z"
+generator_version: probegrammar 0.1.0
+probes:
+    - id: F5.4.len_5
+      skeleton: SYN
+      actions:
+        - action: split
+          fragments: 2
+          first_size: 5
+          alignment: off_by_n
+          delivery_order: in_order
+          note: first frag = 5 bytes (not 8-aligned)
+      response_class:
+        positive: RST-ACK from PortA
+        negative: anything else
+    - id: F5.4.len_13
+      skeleton: SYN
+      actions:
+        - action: split
+          fragments: 2
+          first_size: 13
+          alignment: off_by_n
+          delivery_order: in_order
+          note: first frag = 13 bytes
+      response_class:
+        positive: RST-ACK from PortA
+        negative: anything else

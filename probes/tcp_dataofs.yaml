@@ -1,0 +1,73 @@
+family: F3.2
+name: tcp_dataofs
+region: R3_tcp_header
+hypothesis: "TCP data-offset (header length in 32-bit words) handling. Three checks: dataofs ≥ 5, dataofs × 4 fits, option-area parses cleanly. Generated via for-loop over C.* length-declarator classes."
+generated_at: "2026-07-08T16:17:40Z"
+generator_version: probegrammar 0.1.0
+probes:
+    - id: F3.2.dataofs_zero
+      description: TCP dataofs=0 (C.1) — header length 0 bytes.
+      skeleton: SYN
+      actions:
+        - action: modify
+          target: tcp.dataofs
+          value: 0
+          note: dataofs=C.1 (0 × 4 = 0 bytes)
+      response_class:
+        positive: RST-ACK from PortA
+        negative: anything else
+    - id: F3.2.dataofs_below_minimum
+      description: TCP dataofs=4 (C.2) — header length 16 bytes.
+      skeleton: SYN
+      actions:
+        - action: modify
+          target: tcp.dataofs
+          value: 4
+          note: dataofs=C.2 (4 × 4 = 16 bytes)
+      response_class:
+        positive: RST-ACK from PortA
+        negative: anything else
+    - id: F3.2.dataofs_exactly_min
+      description: TCP dataofs=5 (C.3) — header length 20 bytes.
+      skeleton: SYN
+      actions:
+        - action: modify
+          target: tcp.dataofs
+          value: 5
+          note: dataofs=C.3 (5 × 4 = 20 bytes)
+      response_class:
+        positive: RST-ACK from PortA
+        negative: anything else
+    - id: F3.2.dataofs_min_plus_one_unit
+      description: TCP dataofs=6 (C.4) — header length 24 bytes.
+      skeleton: SYN
+      actions:
+        - action: modify
+          target: tcp.dataofs
+          value: 6
+          note: dataofs=C.4 (6 × 4 = 24 bytes)
+      response_class:
+        positive: RST-ACK from PortA
+        negative: anything else
+    - id: F3.2.dataofs_max_fitting
+      description: TCP dataofs=14 (C.6) — header length 56 bytes.
+      skeleton: SYN
+      actions:
+        - action: modify
+          target: tcp.dataofs
+          value: 14
+          note: dataofs=C.6 (14 × 4 = 56 bytes)
+      response_class:
+        positive: RST-ACK from PortA
+        negative: anything else
+    - id: F3.2.dataofs_area_max
+      description: TCP dataofs=15 (C.7) — header length 60 bytes.
+      skeleton: SYN
+      actions:
+        - action: modify
+          target: tcp.dataofs
+          value: 15
+          note: dataofs=C.7 (15 × 4 = 60 bytes)
+      response_class:
+        positive: RST-ACK from PortA
+        negative: anything else

@@ -1,0 +1,637 @@
+family: F3.4
+name: tcp_flags
+region: R3_tcp_header
+hypothesis: Closed-state dispatch on the TCP flags byte. Exhaustive 2^6 sweep over the core dispatch bits (FIN, SYN, RST, PSH, ACK, URG); the SYN-alone case is the F0 baseline and skipped. ECE/CWR (RFC 3168 ECN bits) stay zero here and are tested separately in F3.6.
+generated_at: "2026-07-08T16:17:40Z"
+generator_version: probegrammar 0.1.0
+probes:
+    - id: F3.4.flags_0x00_null
+      skeleton: bare
+      actions:
+        - action: modify
+          target: tcp.flags
+          value: 0
+          note: flags=0x00 — NULL (no flags set, nmap NULL scan)
+      response_class:
+        positive: RST-ACK from PortA
+        negative: anything else
+    - id: F3.4.flags_0x01_fin
+      skeleton: bare
+      actions:
+        - action: modify
+          target: tcp.flags
+          value: 1
+          note: flags=0x01 (fin)
+      response_class:
+        positive: RST-ACK from PortA
+        negative: anything else
+    - id: F3.4.flags_0x03_fin_syn
+      skeleton: SYN
+      actions:
+        - action: modify
+          target: tcp.flags
+          value: 3
+          note: flags=0x03 (fin+syn)
+      response_class:
+        positive: RST-ACK from PortA
+        negative: anything else
+    - id: F3.4.flags_0x04_rst
+      skeleton: bare
+      actions:
+        - action: modify
+          target: tcp.flags
+          value: 4
+          note: flags=0x04 (rst)
+      response_class:
+        positive: RST-ACK from PortA
+        negative: anything else
+    - id: F3.4.flags_0x05_fin_rst
+      skeleton: bare
+      actions:
+        - action: modify
+          target: tcp.flags
+          value: 5
+          note: flags=0x05 (fin+rst)
+      response_class:
+        positive: RST-ACK from PortA
+        negative: anything else
+    - id: F3.4.flags_0x06_syn_rst
+      skeleton: SYN
+      actions:
+        - action: modify
+          target: tcp.flags
+          value: 6
+          note: flags=0x06 (syn+rst)
+      response_class:
+        positive: RST-ACK from PortA
+        negative: anything else
+    - id: F3.4.flags_0x07_fin_syn_rst
+      skeleton: SYN
+      actions:
+        - action: modify
+          target: tcp.flags
+          value: 7
+          note: flags=0x07 (fin+syn+rst)
+      response_class:
+        positive: RST-ACK from PortA
+        negative: anything else
+    - id: F3.4.flags_0x08_psh
+      skeleton: bare
+      actions:
+        - action: modify
+          target: tcp.flags
+          value: 8
+          note: flags=0x08 (psh)
+      response_class:
+        positive: RST-ACK from PortA
+        negative: anything else
+    - id: F3.4.flags_0x09_fin_psh
+      skeleton: bare
+      actions:
+        - action: modify
+          target: tcp.flags
+          value: 9
+          note: flags=0x09 (fin+psh)
+      response_class:
+        positive: RST-ACK from PortA
+        negative: anything else
+    - id: F3.4.flags_0x0a_syn_psh
+      skeleton: SYN
+      actions:
+        - action: modify
+          target: tcp.flags
+          value: 10
+          note: flags=0x0a (syn+psh)
+      response_class:
+        positive: RST-ACK from PortA
+        negative: anything else
+    - id: F3.4.flags_0x0b_fin_syn_psh
+      skeleton: SYN
+      actions:
+        - action: modify
+          target: tcp.flags
+          value: 11
+          note: flags=0x0b (fin+syn+psh)
+      response_class:
+        positive: RST-ACK from PortA
+        negative: anything else
+    - id: F3.4.flags_0x0c_rst_psh
+      skeleton: bare
+      actions:
+        - action: modify
+          target: tcp.flags
+          value: 12
+          note: flags=0x0c (rst+psh)
+      response_class:
+        positive: RST-ACK from PortA
+        negative: anything else
+    - id: F3.4.flags_0x0d_fin_rst_psh
+      skeleton: bare
+      actions:
+        - action: modify
+          target: tcp.flags
+          value: 13
+          note: flags=0x0d (fin+rst+psh)
+      response_class:
+        positive: RST-ACK from PortA
+        negative: anything else
+    - id: F3.4.flags_0x0e_syn_rst_psh
+      skeleton: SYN
+      actions:
+        - action: modify
+          target: tcp.flags
+          value: 14
+          note: flags=0x0e (syn+rst+psh)
+      response_class:
+        positive: RST-ACK from PortA
+        negative: anything else
+    - id: F3.4.flags_0x0f_fin_syn_rst_psh
+      skeleton: SYN
+      actions:
+        - action: modify
+          target: tcp.flags
+          value: 15
+          note: flags=0x0f (fin+syn+rst+psh)
+      response_class:
+        positive: RST-ACK from PortA
+        negative: anything else
+    - id: F3.4.flags_0x10_ack
+      skeleton: bare
+      actions:
+        - action: modify
+          target: tcp.flags
+          value: 16
+          note: flags=0x10 (ack)
+      response_class:
+        positive: RST-ACK from PortA
+        negative: anything else
+    - id: F3.4.flags_0x11_fin_ack
+      skeleton: bare
+      actions:
+        - action: modify
+          target: tcp.flags
+          value: 17
+          note: flags=0x11 (fin+ack)
+      response_class:
+        positive: RST-ACK from PortA
+        negative: anything else
+    - id: F3.4.flags_0x12_syn_ack
+      skeleton: SYN
+      actions:
+        - action: modify
+          target: tcp.flags
+          value: 18
+          note: flags=0x12 (syn+ack)
+      response_class:
+        positive: RST-ACK from PortA
+        negative: anything else
+    - id: F3.4.flags_0x13_fin_syn_ack
+      skeleton: SYN
+      actions:
+        - action: modify
+          target: tcp.flags
+          value: 19
+          note: flags=0x13 (fin+syn+ack)
+      response_class:
+        positive: RST-ACK from PortA
+        negative: anything else
+    - id: F3.4.flags_0x14_rst_ack
+      skeleton: bare
+      actions:
+        - action: modify
+          target: tcp.flags
+          value: 20
+          note: flags=0x14 (rst+ack)
+      response_class:
+        positive: RST-ACK from PortA
+        negative: anything else
+    - id: F3.4.flags_0x15_fin_rst_ack
+      skeleton: bare
+      actions:
+        - action: modify
+          target: tcp.flags
+          value: 21
+          note: flags=0x15 (fin+rst+ack)
+      response_class:
+        positive: RST-ACK from PortA
+        negative: anything else
+    - id: F3.4.flags_0x16_syn_rst_ack
+      skeleton: SYN
+      actions:
+        - action: modify
+          target: tcp.flags
+          value: 22
+          note: flags=0x16 (syn+rst+ack)
+      response_class:
+        positive: RST-ACK from PortA
+        negative: anything else
+    - id: F3.4.flags_0x17_fin_syn_rst_ack
+      skeleton: SYN
+      actions:
+        - action: modify
+          target: tcp.flags
+          value: 23
+          note: flags=0x17 (fin+syn+rst+ack)
+      response_class:
+        positive: RST-ACK from PortA
+        negative: anything else
+    - id: F3.4.flags_0x18_psh_ack
+      skeleton: bare
+      actions:
+        - action: modify
+          target: tcp.flags
+          value: 24
+          note: flags=0x18 (psh+ack)
+      response_class:
+        positive: RST-ACK from PortA
+        negative: anything else
+    - id: F3.4.flags_0x19_fin_psh_ack
+      skeleton: bare
+      actions:
+        - action: modify
+          target: tcp.flags
+          value: 25
+          note: flags=0x19 (fin+psh+ack)
+      response_class:
+        positive: RST-ACK from PortA
+        negative: anything else
+    - id: F3.4.flags_0x1a_syn_psh_ack
+      skeleton: SYN
+      actions:
+        - action: modify
+          target: tcp.flags
+          value: 26
+          note: flags=0x1a (syn+psh+ack)
+      response_class:
+        positive: RST-ACK from PortA
+        negative: anything else
+    - id: F3.4.flags_0x1b_fin_syn_psh_ack
+      skeleton: SYN
+      actions:
+        - action: modify
+          target: tcp.flags
+          value: 27
+          note: flags=0x1b (fin+syn+psh+ack)
+      response_class:
+        positive: RST-ACK from PortA
+        negative: anything else
+    - id: F3.4.flags_0x1c_rst_psh_ack
+      skeleton: bare
+      actions:
+        - action: modify
+          target: tcp.flags
+          value: 28
+          note: flags=0x1c (rst+psh+ack)
+      response_class:
+        positive: RST-ACK from PortA
+        negative: anything else
+    - id: F3.4.flags_0x1d_fin_rst_psh_ack
+      skeleton: bare
+      actions:
+        - action: modify
+          target: tcp.flags
+          value: 29
+          note: flags=0x1d (fin+rst+psh+ack)
+      response_class:
+        positive: RST-ACK from PortA
+        negative: anything else
+    - id: F3.4.flags_0x1e_syn_rst_psh_ack
+      skeleton: SYN
+      actions:
+        - action: modify
+          target: tcp.flags
+          value: 30
+          note: flags=0x1e (syn+rst+psh+ack)
+      response_class:
+        positive: RST-ACK from PortA
+        negative: anything else
+    - id: F3.4.flags_0x1f_fin_syn_rst_psh_ack
+      skeleton: SYN
+      actions:
+        - action: modify
+          target: tcp.flags
+          value: 31
+          note: flags=0x1f (fin+syn+rst+psh+ack)
+      response_class:
+        positive: RST-ACK from PortA
+        negative: anything else
+    - id: F3.4.flags_0x20_urg
+      skeleton: bare
+      actions:
+        - action: modify
+          target: tcp.flags
+          value: 32
+          note: flags=0x20 (urg)
+      response_class:
+        positive: RST-ACK from PortA
+        negative: anything else
+    - id: F3.4.flags_0x21_fin_urg
+      skeleton: bare
+      actions:
+        - action: modify
+          target: tcp.flags
+          value: 33
+          note: flags=0x21 (fin+urg)
+      response_class:
+        positive: RST-ACK from PortA
+        negative: anything else
+    - id: F3.4.flags_0x22_syn_urg
+      skeleton: SYN
+      actions:
+        - action: modify
+          target: tcp.flags
+          value: 34
+          note: flags=0x22 (syn+urg)
+      response_class:
+        positive: RST-ACK from PortA
+        negative: anything else
+    - id: F3.4.flags_0x23_fin_syn_urg
+      skeleton: SYN
+      actions:
+        - action: modify
+          target: tcp.flags
+          value: 35
+          note: flags=0x23 (fin+syn+urg)
+      response_class:
+        positive: RST-ACK from PortA
+        negative: anything else
+    - id: F3.4.flags_0x24_rst_urg
+      skeleton: bare
+      actions:
+        - action: modify
+          target: tcp.flags
+          value: 36
+          note: flags=0x24 (rst+urg)
+      response_class:
+        positive: RST-ACK from PortA
+        negative: anything else
+    - id: F3.4.flags_0x25_fin_rst_urg
+      skeleton: bare
+      actions:
+        - action: modify
+          target: tcp.flags
+          value: 37
+          note: flags=0x25 (fin+rst+urg)
+      response_class:
+        positive: RST-ACK from PortA
+        negative: anything else
+    - id: F3.4.flags_0x26_syn_rst_urg
+      skeleton: SYN
+      actions:
+        - action: modify
+          target: tcp.flags
+          value: 38
+          note: flags=0x26 (syn+rst+urg)
+      response_class:
+        positive: RST-ACK from PortA
+        negative: anything else
+    - id: F3.4.flags_0x27_fin_syn_rst_urg
+      skeleton: SYN
+      actions:
+        - action: modify
+          target: tcp.flags
+          value: 39
+          note: flags=0x27 (fin+syn+rst+urg)
+      response_class:
+        positive: RST-ACK from PortA
+        negative: anything else
+    - id: F3.4.flags_0x28_psh_urg
+      skeleton: bare
+      actions:
+        - action: modify
+          target: tcp.flags
+          value: 40
+          note: flags=0x28 (psh+urg)
+      response_class:
+        positive: RST-ACK from PortA
+        negative: anything else
+    - id: F3.4.flags_0x29_fin_psh_urg
+      skeleton: bare
+      actions:
+        - action: modify
+          target: tcp.flags
+          value: 41
+          note: flags=0x29 (fin+psh+urg)
+      response_class:
+        positive: RST-ACK from PortA
+        negative: anything else
+    - id: F3.4.flags_0x2a_syn_psh_urg
+      skeleton: SYN
+      actions:
+        - action: modify
+          target: tcp.flags
+          value: 42
+          note: flags=0x2a (syn+psh+urg)
+      response_class:
+        positive: RST-ACK from PortA
+        negative: anything else
+    - id: F3.4.flags_0x2b_fin_syn_psh_urg
+      skeleton: SYN
+      actions:
+        - action: modify
+          target: tcp.flags
+          value: 43
+          note: flags=0x2b (fin+syn+psh+urg)
+      response_class:
+        positive: RST-ACK from PortA
+        negative: anything else
+    - id: F3.4.flags_0x2c_rst_psh_urg
+      skeleton: bare
+      actions:
+        - action: modify
+          target: tcp.flags
+          value: 44
+          note: flags=0x2c (rst+psh+urg)
+      response_class:
+        positive: RST-ACK from PortA
+        negative: anything else
+    - id: F3.4.flags_0x2d_fin_rst_psh_urg
+      skeleton: bare
+      actions:
+        - action: modify
+          target: tcp.flags
+          value: 45
+          note: flags=0x2d (fin+rst+psh+urg)
+      response_class:
+        positive: RST-ACK from PortA
+        negative: anything else
+    - id: F3.4.flags_0x2e_syn_rst_psh_urg
+      skeleton: SYN
+      actions:
+        - action: modify
+          target: tcp.flags
+          value: 46
+          note: flags=0x2e (syn+rst+psh+urg)
+      response_class:
+        positive: RST-ACK from PortA
+        negative: anything else
+    - id: F3.4.flags_0x2f_fin_syn_rst_psh_urg
+      skeleton: SYN
+      actions:
+        - action: modify
+          target: tcp.flags
+          value: 47
+          note: flags=0x2f (fin+syn+rst+psh+urg)
+      response_class:
+        positive: RST-ACK from PortA
+        negative: anything else
+    - id: F3.4.flags_0x30_ack_urg
+      skeleton: bare
+      actions:
+        - action: modify
+          target: tcp.flags
+          value: 48
+          note: flags=0x30 (ack+urg)
+      response_class:
+        positive: RST-ACK from PortA
+        negative: anything else
+    - id: F3.4.flags_0x31_fin_ack_urg
+      skeleton: bare
+      actions:
+        - action: modify
+          target: tcp.flags
+          value: 49
+          note: flags=0x31 (fin+ack+urg)
+      response_class:
+        positive: RST-ACK from PortA
+        negative: anything else
+    - id: F3.4.flags_0x32_syn_ack_urg
+      skeleton: SYN
+      actions:
+        - action: modify
+          target: tcp.flags
+          value: 50
+          note: flags=0x32 (syn+ack+urg)
+      response_class:
+        positive: RST-ACK from PortA
+        negative: anything else
+    - id: F3.4.flags_0x33_fin_syn_ack_urg
+      skeleton: SYN
+      actions:
+        - action: modify
+          target: tcp.flags
+          value: 51
+          note: flags=0x33 (fin+syn+ack+urg)
+      response_class:
+        positive: RST-ACK from PortA
+        negative: anything else
+    - id: F3.4.flags_0x34_rst_ack_urg
+      skeleton: bare
+      actions:
+        - action: modify
+          target: tcp.flags
+          value: 52
+          note: flags=0x34 (rst+ack+urg)
+      response_class:
+        positive: RST-ACK from PortA
+        negative: anything else
+    - id: F3.4.flags_0x35_fin_rst_ack_urg
+      skeleton: bare
+      actions:
+        - action: modify
+          target: tcp.flags
+          value: 53
+          note: flags=0x35 (fin+rst+ack+urg)
+      response_class:
+        positive: RST-ACK from PortA
+        negative: anything else
+    - id: F3.4.flags_0x36_syn_rst_ack_urg
+      skeleton: SYN
+      actions:
+        - action: modify
+          target: tcp.flags
+          value: 54
+          note: flags=0x36 (syn+rst+ack+urg)
+      response_class:
+        positive: RST-ACK from PortA
+        negative: anything else
+    - id: F3.4.flags_0x37_fin_syn_rst_ack_urg
+      skeleton: SYN
+      actions:
+        - action: modify
+          target: tcp.flags
+          value: 55
+          note: flags=0x37 (fin+syn+rst+ack+urg)
+      response_class:
+        positive: RST-ACK from PortA
+        negative: anything else
+    - id: F3.4.flags_0x38_psh_ack_urg
+      skeleton: bare
+      actions:
+        - action: modify
+          target: tcp.flags
+          value: 56
+          note: flags=0x38 (psh+ack+urg)
+      response_class:
+        positive: RST-ACK from PortA
+        negative: anything else
+    - id: F3.4.flags_0x39_fin_psh_ack_urg
+      skeleton: bare
+      actions:
+        - action: modify
+          target: tcp.flags
+          value: 57
+          note: flags=0x39 (fin+psh+ack+urg)
+      response_class:
+        positive: RST-ACK from PortA
+        negative: anything else
+    - id: F3.4.flags_0x3a_syn_psh_ack_urg
+      skeleton: SYN
+      actions:
+        - action: modify
+          target: tcp.flags
+          value: 58
+          note: flags=0x3a (syn+psh+ack+urg)
+      response_class:
+        positive: RST-ACK from PortA
+        negative: anything else
+    - id: F3.4.flags_0x3b_fin_syn_psh_ack_urg
+      skeleton: SYN
+      actions:
+        - action: modify
+          target: tcp.flags
+          value: 59
+          note: flags=0x3b (fin+syn+psh+ack+urg)
+      response_class:
+        positive: RST-ACK from PortA
+        negative: anything else
+    - id: F3.4.flags_0x3c_rst_psh_ack_urg
+      skeleton: bare
+      actions:
+        - action: modify
+          target: tcp.flags
+          value: 60
+          note: flags=0x3c (rst+psh+ack+urg)
+      response_class:
+        positive: RST-ACK from PortA
+        negative: anything else
+    - id: F3.4.flags_0x3d_fin_rst_psh_ack_urg
+      skeleton: bare
+      actions:
+        - action: modify
+          target: tcp.flags
+          value: 61
+          note: flags=0x3d (fin+rst+psh+ack+urg)
+      response_class:
+        positive: RST-ACK from PortA
+        negative: anything else
+    - id: F3.4.flags_0x3e_syn_rst_psh_ack_urg
+      skeleton: SYN
+      actions:
+        - action: modify
+          target: tcp.flags
+          value: 62
+          note: flags=0x3e (syn+rst+psh+ack+urg)
+      response_class:
+        positive: RST-ACK from PortA
+        negative: anything else
+    - id: F3.4.flags_0x3f_fin_syn_rst_psh_ack_urg
+      skeleton: SYN
+      actions:
+        - action: modify
+          target: tcp.flags
+          value: 63
+          note: flags=0x3f (fin+syn+rst+psh+ack+urg)
+      response_class:
+        positive: RST-ACK from PortA
+        negative: anything else

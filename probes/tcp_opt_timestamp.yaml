@@ -1,0 +1,183 @@
+family: F4.3
+name: tcp_opt_timestamp
+region: R4_tcp_option
+hypothesis: "Timestamp (kind=8) handling: length anomalies, data variants, RFC 7323 TSecr-must-be-zero behavior, and dedup. Generated via for-loops over catalog classes."
+generated_at: "2026-07-08T16:17:40Z"
+generator_version: probegrammar 0.1.0
+probes:
+    - id: F4.3.length_zero
+      description: TS with length=0 (C.1), self-consistent (TSval/TSecr sized to the declared length).
+      skeleton: SYN
+      actions:
+        - action: modify
+          option:
+            layer: tcp
+            kind: 8
+            length: 0
+          note: length=C.1 (0), self-consistent TS of that length
+      response_class:
+        positive: RST-ACK from PortA
+        negative: anything else
+    - id: F4.3.length_area_overflow
+      description: TS with length=11 (C.8), self-consistent (TSval/TSecr sized to the declared length).
+      skeleton: SYN
+      actions:
+        - action: modify
+          option:
+            layer: tcp
+            kind: 8
+            length: 11
+            data: "000000000000000000"
+          note: length=C.8 (11), self-consistent TS of that length
+      response_class:
+        positive: RST-ACK from PortA
+        negative: anything else
+    - id: F4.3.tsval_zero
+      description: TS with TSval=0 and TSecr=0.
+      skeleton: SYN
+      actions:
+        - action: modify
+          option:
+            layer: tcp
+            kind: 8
+            length: 10
+            data: "0000000000000000"
+          note: semantic TSval=zero, TSecr=0
+      response_class:
+        positive: RST-ACK from PortA
+        negative: anything else
+    - id: F4.3.tsval_representable_max
+      description: TS with TSval=4294967295 and TSecr=0.
+      skeleton: SYN
+      actions:
+        - action: modify
+          option:
+            layer: tcp
+            kind: 8
+            length: 10
+            data: "ffffffff00000000"
+          note: semantic TSval=representable_max, TSecr=0
+      response_class:
+        positive: RST-ACK from PortA
+        negative: anything else
+    - id: F4.3.tsecr_representable_max_on_syn
+      description: TS with TSval=0 and nonzero SYN TSecr=4294967295.
+      skeleton: SYN
+      actions:
+        - action: modify
+          option:
+            layer: tcp
+            kind: 8
+            length: 10
+            data: "00000000ffffffff"
+          note: semantic TSecr=representable_max_on_syn on SYN
+      response_class:
+        positive: RST-ACK from PortA
+        negative: anything else
+    - id: F4.3.drop_existing
+      skeleton: SYN
+      actions:
+        - action: drop
+          option_ref:
+            kind: 8
+          note: drop existing TS
+      response_class:
+        positive: RST-ACK from PortA
+        negative: anything else
+    - id: F4.3.dup_canonical_same
+      skeleton: SYN
+      actions:
+        - action: modify
+          option:
+            layer: tcp
+            kind: 8
+            length: 10
+            data: "0000000000000000"
+          note: canonical TS (length=10, TSval=0, TSecr=0)
+        - action: duplicate
+          option_ref:
+            kind: 8
+          note: second TS — byte-identical clone
+      response_class:
+        positive: RST-ACK from PortA
+        negative: anything else
+    - id: F4.3.dup_canonical_first_length_below_min
+      skeleton: SYN
+      actions:
+        - action: modify
+          option:
+            layer: tcp
+            kind: 8
+            length: 10
+            data: "0000000000000000"
+          note: canonical TS (length=10, TSval=0, TSecr=0)
+        - action: modify
+          option:
+            layer: tcp
+            kind: 8
+            length: 9
+            data: "00000000000000"
+          note: "mutation: length=9 — truncated below RFC 10-byte minimum"
+      response_class:
+        positive: RST-ACK from PortA
+        negative: anything else
+    - id: F4.3.dup_canonical_first_value_max
+      skeleton: SYN
+      actions:
+        - action: modify
+          option:
+            layer: tcp
+            kind: 8
+            length: 10
+            data: "0000000000000000"
+          note: canonical TS (length=10, TSval=0, TSecr=0)
+        - action: modify
+          option:
+            layer: tcp
+            kind: 8
+            length: 10
+            data: "ffffffff00000000"
+          note: "mutation: TSval=4294967295, TSecr=0"
+      response_class:
+        positive: RST-ACK from PortA
+        negative: anything else
+    - id: F4.3.dup_mutation_first_length_below_min
+      skeleton: SYN
+      actions:
+        - action: modify
+          option:
+            layer: tcp
+            kind: 8
+            length: 9
+            data: "00000000000000"
+          note: "mutation: length=9 — truncated below RFC 10-byte minimum"
+        - action: modify
+          option:
+            layer: tcp
+            kind: 8
+            length: 10
+            data: "0000000000000000"
+          note: canonical TS (length=10, TSval=0, TSecr=0)
+      response_class:
+        positive: RST-ACK from PortA
+        negative: anything else
+    - id: F4.3.dup_mutation_first_value_max
+      skeleton: SYN
+      actions:
+        - action: modify
+          option:
+            layer: tcp
+            kind: 8
+            length: 10
+            data: "ffffffff00000000"
+          note: "mutation: TSval=4294967295, TSecr=0"
+        - action: modify
+          option:
+            layer: tcp
+            kind: 8
+            length: 10
+            data: "0000000000000000"
+          note: canonical TS (length=10, TSval=0, TSecr=0)
+      response_class:
+        positive: RST-ACK from PortA
+        negative: anything else

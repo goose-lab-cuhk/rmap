@@ -1,0 +1,13 @@
+family: F0
+name: baseline
+region: R0_baseline
+hypothesis: Reference probe in natural format. Comparison target for every mutation-bearing family — a non-baseline probe is positive iff its response differs from F0 at the same skeleton.
+generated_at: "2026-07-08T16:17:40Z"
+generator_version: probegrammar 0.1.0
+probes:
+    - id: F0.canonical_syn
+      skeleton: SYN
+      actions:
+      response_class:
+        positive: RST-ACK from PortA
+        negative: anything else

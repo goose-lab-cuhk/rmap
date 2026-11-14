@@ -1,0 +1,733 @@
+family: F1.2
+name: ip_tos
+region: R1_ip_header
+hypothesis: TOS byte handling decomposed into DSCP and ECN axes (RFC 2474 / RFC 3168). 63 DSCP-only probes (DSCP=1..63, ECN=0) + 3 ECN-only probes (ECN=1..3, DSCP=0) = 66 probes total. Tests path-rewriting middleboxes and ECN-on-SYN handling.
+generated_at: "2026-07-08T16:17:40Z"
+generator_version: probegrammar 0.1.0
+probes:
+    - id: F1.2.dscp_1
+      description: DSCP=1 (unassigned), ECN=0 — TOS byte = 0x04
+      skeleton: SYN
+      actions:
+        - action: modify
+          target: ip.tos
+          value: 4
+          note: TOS=0x04 (DSCP=1, ECN=0)
+      response_class:
+        positive: RST-ACK from PortA
+        negative: anything else
+    - id: F1.2.dscp_2
+      description: DSCP=2 (unassigned), ECN=0 — TOS byte = 0x08
+      skeleton: SYN
+      actions:
+        - action: modify
+          target: ip.tos
+          value: 8
+          note: TOS=0x08 (DSCP=2, ECN=0)
+      response_class:
+        positive: RST-ACK from PortA
+        negative: anything else
+    - id: F1.2.dscp_3
+      description: DSCP=3 (unassigned), ECN=0 — TOS byte = 0x0C
+      skeleton: SYN
+      actions:
+        - action: modify
+          target: ip.tos
+          value: 12
+          note: TOS=0x0C (DSCP=3, ECN=0)
+      response_class:
+        positive: RST-ACK from PortA
+        negative: anything else
+    - id: F1.2.dscp_4
+      description: DSCP=4 (unassigned), ECN=0 — TOS byte = 0x10
+      skeleton: SYN
+      actions:
+        - action: modify
+          target: ip.tos
+          value: 16
+          note: TOS=0x10 (DSCP=4, ECN=0)
+      response_class:
+        positive: RST-ACK from PortA
+        negative: anything else
+    - id: F1.2.dscp_5
+      description: DSCP=5 (unassigned), ECN=0 — TOS byte = 0x14
+      skeleton: SYN
+      actions:
+        - action: modify
+          target: ip.tos
+          value: 20
+          note: TOS=0x14 (DSCP=5, ECN=0)
+      response_class:
+        positive: RST-ACK from PortA
+        negative: anything else
+    - id: F1.2.dscp_6
+      description: DSCP=6 (unassigned), ECN=0 — TOS byte = 0x18
+      skeleton: SYN
+      actions:
+        - action: modify
+          target: ip.tos
+          value: 24
+          note: TOS=0x18 (DSCP=6, ECN=0)
+      response_class:
+        positive: RST-ACK from PortA
+        negative: anything else
+    - id: F1.2.dscp_7
+      description: DSCP=7 (unassigned), ECN=0 — TOS byte = 0x1C
+      skeleton: SYN
+      actions:
+        - action: modify
+          target: ip.tos
+          value: 28
+          note: TOS=0x1C (DSCP=7, ECN=0)
+      response_class:
+        positive: RST-ACK from PortA
+        negative: anything else
+    - id: F1.2.dscp_8
+      description: DSCP=8 (CS1), ECN=0 — TOS byte = 0x20
+      skeleton: SYN
+      actions:
+        - action: modify
+          target: ip.tos
+          value: 32
+          note: TOS=0x20 (DSCP=8, ECN=0)
+      response_class:
+        positive: RST-ACK from PortA
+        negative: anything else
+    - id: F1.2.dscp_9
+      description: DSCP=9 (unassigned), ECN=0 — TOS byte = 0x24
+      skeleton: SYN
+      actions:
+        - action: modify
+          target: ip.tos
+          value: 36
+          note: TOS=0x24 (DSCP=9, ECN=0)
+      response_class:
+        positive: RST-ACK from PortA
+        negative: anything else
+    - id: F1.2.dscp_10
+      description: DSCP=10 (AF11), ECN=0 — TOS byte = 0x28
+      skeleton: SYN
+      actions:
+        - action: modify
+          target: ip.tos
+          value: 40
+          note: TOS=0x28 (DSCP=10, ECN=0)
+      response_class:
+        positive: RST-ACK from PortA
+        negative: anything else
+    - id: F1.2.dscp_11
+      description: DSCP=11 (unassigned), ECN=0 — TOS byte = 0x2C
+      skeleton: SYN
+      actions:
+        - action: modify
+          target: ip.tos
+          value: 44
+          note: TOS=0x2C (DSCP=11, ECN=0)
+      response_class:
+        positive: RST-ACK from PortA
+        negative: anything else
+    - id: F1.2.dscp_12
+      description: DSCP=12 (AF12), ECN=0 — TOS byte = 0x30
+      skeleton: SYN
+      actions:
+        - action: modify
+          target: ip.tos
+          value: 48
+          note: TOS=0x30 (DSCP=12, ECN=0)
+      response_class:
+        positive: RST-ACK from PortA
+        negative: anything else
+    - id: F1.2.dscp_13
+      description: DSCP=13 (unassigned), ECN=0 — TOS byte = 0x34
+      skeleton: SYN
+      actions:
+        - action: modify
+          target: ip.tos
+          value: 52
+          note: TOS=0x34 (DSCP=13, ECN=0)
+      response_class:
+        positive: RST-ACK from PortA
+        negative: anything else
+    - id: F1.2.dscp_14
+      description: DSCP=14 (AF13), ECN=0 — TOS byte = 0x38
+      skeleton: SYN
+      actions:
+        - action: modify
+          target: ip.tos
+          value: 56
+          note: TOS=0x38 (DSCP=14, ECN=0)
+      response_class:
+        positive: RST-ACK from PortA
+        negative: anything else
+    - id: F1.2.dscp_15
+      description: DSCP=15 (unassigned), ECN=0 — TOS byte = 0x3C
+      skeleton: SYN
+      actions:
+        - action: modify
+          target: ip.tos
+          value: 60
+          note: TOS=0x3C (DSCP=15, ECN=0)
+      response_class:
+        positive: RST-ACK from PortA
+        negative: anything else
+    - id: F1.2.dscp_16
+      description: DSCP=16 (CS2), ECN=0 — TOS byte = 0x40
+      skeleton: SYN
+      actions:
+        - action: modify
+          target: ip.tos
+          value: 64
+          note: TOS=0x40 (DSCP=16, ECN=0)
+      response_class:
+        positive: RST-ACK from PortA
+        negative: anything else
+    - id: F1.2.dscp_17
+      description: DSCP=17 (unassigned), ECN=0 — TOS byte = 0x44
+      skeleton: SYN
+      actions:
+        - action: modify
+          target: ip.tos
+          value: 68
+          note: TOS=0x44 (DSCP=17, ECN=0)
+      response_class:
+        positive: RST-ACK from PortA
+        negative: anything else
+    - id: F1.2.dscp_18
+      description: DSCP=18 (AF21), ECN=0 — TOS byte = 0x48
+      skeleton: SYN
+      actions:
+        - action: modify
+          target: ip.tos
+          value: 72
+          note: TOS=0x48 (DSCP=18, ECN=0)
+      response_class:
+        positive: RST-ACK from PortA
+        negative: anything else
+    - id: F1.2.dscp_19
+      description: DSCP=19 (unassigned), ECN=0 — TOS byte = 0x4C
+      skeleton: SYN
+      actions:
+        - action: modify
+          target: ip.tos
+          value: 76
+          note: TOS=0x4C (DSCP=19, ECN=0)
+      response_class:
+        positive: RST-ACK from PortA
+        negative: anything else
+    - id: F1.2.dscp_20
+      description: DSCP=20 (AF22), ECN=0 — TOS byte = 0x50
+      skeleton: SYN
+      actions:
+        - action: modify
+          target: ip.tos
+          value: 80
+          note: TOS=0x50 (DSCP=20, ECN=0)
+      response_class:
+        positive: RST-ACK from PortA
+        negative: anything else
+    - id: F1.2.dscp_21
+      description: DSCP=21 (unassigned), ECN=0 — TOS byte = 0x54
+      skeleton: SYN
+      actions:
+        - action: modify
+          target: ip.tos
+          value: 84
+          note: TOS=0x54 (DSCP=21, ECN=0)
+      response_class:
+        positive: RST-ACK from PortA
+        negative: anything else
+    - id: F1.2.dscp_22
+      description: DSCP=22 (AF23), ECN=0 — TOS byte = 0x58
+      skeleton: SYN
+      actions:
+        - action: modify
+          target: ip.tos
+          value: 88
+          note: TOS=0x58 (DSCP=22, ECN=0)
+      response_class:
+        positive: RST-ACK from PortA
+        negative: anything else
+    - id: F1.2.dscp_23
+      description: DSCP=23 (unassigned), ECN=0 — TOS byte = 0x5C
+      skeleton: SYN
+      actions:
+        - action: modify
+          target: ip.tos
+          value: 92
+          note: TOS=0x5C (DSCP=23, ECN=0)
+      response_class:
+        positive: RST-ACK from PortA
+        negative: anything else
+    - id: F1.2.dscp_24
+      description: DSCP=24 (CS3), ECN=0 — TOS byte = 0x60
+      skeleton: SYN
+      actions:
+        - action: modify
+          target: ip.tos
+          value: 96
+          note: TOS=0x60 (DSCP=24, ECN=0)
+      response_class:
+        positive: RST-ACK from PortA
+        negative: anything else
+    - id: F1.2.dscp_25
+      description: DSCP=25 (unassigned), ECN=0 — TOS byte = 0x64
+      skeleton: SYN
+      actions:
+        - action: modify
+          target: ip.tos
+          value: 100
+          note: TOS=0x64 (DSCP=25, ECN=0)
+      response_class:
+        positive: RST-ACK from PortA
+        negative: anything else
+    - id: F1.2.dscp_26
+      description: DSCP=26 (AF31), ECN=0 — TOS byte = 0x68
+      skeleton: SYN
+      actions:
+        - action: modify
+          target: ip.tos
+          value: 104
+          note: TOS=0x68 (DSCP=26, ECN=0)
+      response_class:
+        positive: RST-ACK from PortA
+        negative: anything else
+    - id: F1.2.dscp_27
+      description: DSCP=27 (unassigned), ECN=0 — TOS byte = 0x6C
+      skeleton: SYN
+      actions:
+        - action: modify
+          target: ip.tos
+          value: 108
+          note: TOS=0x6C (DSCP=27, ECN=0)
+      response_class:
+        positive: RST-ACK from PortA
+        negative: anything else
+    - id: F1.2.dscp_28
+      description: DSCP=28 (AF32), ECN=0 — TOS byte = 0x70
+      skeleton: SYN
+      actions:
+        - action: modify
+          target: ip.tos
+          value: 112
+          note: TOS=0x70 (DSCP=28, ECN=0)
+      response_class:
+        positive: RST-ACK from PortA
+        negative: anything else
+    - id: F1.2.dscp_29
+      description: DSCP=29 (unassigned), ECN=0 — TOS byte = 0x74
+      skeleton: SYN
+      actions:
+        - action: modify
+          target: ip.tos
+          value: 116
+          note: TOS=0x74 (DSCP=29, ECN=0)
+      response_class:
+        positive: RST-ACK from PortA
+        negative: anything else
+    - id: F1.2.dscp_30
+      description: DSCP=30 (AF33), ECN=0 — TOS byte = 0x78
+      skeleton: SYN
+      actions:
+        - action: modify
+          target: ip.tos
+          value: 120
+          note: TOS=0x78 (DSCP=30, ECN=0)
+      response_class:
+        positive: RST-ACK from PortA
+        negative: anything else
+    - id: F1.2.dscp_31
+      description: DSCP=31 (unassigned), ECN=0 — TOS byte = 0x7C
+      skeleton: SYN
+      actions:
+        - action: modify
+          target: ip.tos
+          value: 124
+          note: TOS=0x7C (DSCP=31, ECN=0)
+      response_class:
+        positive: RST-ACK from PortA
+        negative: anything else
+    - id: F1.2.dscp_32
+      description: DSCP=32 (CS4), ECN=0 — TOS byte = 0x80
+      skeleton: SYN
+      actions:
+        - action: modify
+          target: ip.tos
+          value: 128
+          note: TOS=0x80 (DSCP=32, ECN=0)
+      response_class:
+        positive: RST-ACK from PortA
+        negative: anything else
+    - id: F1.2.dscp_33
+      description: DSCP=33 (unassigned), ECN=0 — TOS byte = 0x84
+      skeleton: SYN
+      actions:
+        - action: modify
+          target: ip.tos
+          value: 132
+          note: TOS=0x84 (DSCP=33, ECN=0)
+      response_class:
+        positive: RST-ACK from PortA
+        negative: anything else
+    - id: F1.2.dscp_34
+      description: DSCP=34 (AF41), ECN=0 — TOS byte = 0x88
+      skeleton: SYN
+      actions:
+        - action: modify
+          target: ip.tos
+          value: 136
+          note: TOS=0x88 (DSCP=34, ECN=0)
+      response_class:
+        positive: RST-ACK from PortA
+        negative: anything else
+    - id: F1.2.dscp_35
+      description: DSCP=35 (unassigned), ECN=0 — TOS byte = 0x8C
+      skeleton: SYN
+      actions:
+        - action: modify
+          target: ip.tos
+          value: 140
+          note: TOS=0x8C (DSCP=35, ECN=0)
+      response_class:
+        positive: RST-ACK from PortA
+        negative: anything else
+    - id: F1.2.dscp_36
+      description: DSCP=36 (AF42), ECN=0 — TOS byte = 0x90
+      skeleton: SYN
+      actions:
+        - action: modify
+          target: ip.tos
+          value: 144
+          note: TOS=0x90 (DSCP=36, ECN=0)
+      response_class:
+        positive: RST-ACK from PortA
+        negative: anything else
+    - id: F1.2.dscp_37
+      description: DSCP=37 (unassigned), ECN=0 — TOS byte = 0x94
+      skeleton: SYN
+      actions:
+        - action: modify
+          target: ip.tos
+          value: 148
+          note: TOS=0x94 (DSCP=37, ECN=0)
+      response_class:
+        positive: RST-ACK from PortA
+        negative: anything else
+    - id: F1.2.dscp_38
+      description: DSCP=38 (AF43), ECN=0 — TOS byte = 0x98
+      skeleton: SYN
+      actions:
+        - action: modify
+          target: ip.tos
+          value: 152
+          note: TOS=0x98 (DSCP=38, ECN=0)
+      response_class:
+        positive: RST-ACK from PortA
+        negative: anything else
+    - id: F1.2.dscp_39
+      description: DSCP=39 (unassigned), ECN=0 — TOS byte = 0x9C
+      skeleton: SYN
+      actions:
+        - action: modify
+          target: ip.tos
+          value: 156
+          note: TOS=0x9C (DSCP=39, ECN=0)
+      response_class:
+        positive: RST-ACK from PortA
+        negative: anything else
+    - id: F1.2.dscp_40
+      description: DSCP=40 (CS5), ECN=0 — TOS byte = 0xA0
+      skeleton: SYN
+      actions:
+        - action: modify
+          target: ip.tos
+          value: 160
+          note: TOS=0xA0 (DSCP=40, ECN=0)
+      response_class:
+        positive: RST-ACK from PortA
+        negative: anything else
+    - id: F1.2.dscp_41
+      description: DSCP=41 (unassigned), ECN=0 — TOS byte = 0xA4
+      skeleton: SYN
+      actions:
+        - action: modify
+          target: ip.tos
+          value: 164
+          note: TOS=0xA4 (DSCP=41, ECN=0)
+      response_class:
+        positive: RST-ACK from PortA
+        negative: anything else
+    - id: F1.2.dscp_42
+      description: DSCP=42 (unassigned), ECN=0 — TOS byte = 0xA8
+      skeleton: SYN
+      actions:
+        - action: modify
+          target: ip.tos
+          value: 168
+          note: TOS=0xA8 (DSCP=42, ECN=0)
+      response_class:
+        positive: RST-ACK from PortA
+        negative: anything else
+    - id: F1.2.dscp_43
+      description: DSCP=43 (unassigned), ECN=0 — TOS byte = 0xAC
+      skeleton: SYN
+      actions:
+        - action: modify
+          target: ip.tos
+          value: 172
+          note: TOS=0xAC (DSCP=43, ECN=0)
+      response_class:
+        positive: RST-ACK from PortA
+        negative: anything else
+    - id: F1.2.dscp_44
+      description: DSCP=44 (VOICE-ADMIT), ECN=0 — TOS byte = 0xB0
+      skeleton: SYN
+      actions:
+        - action: modify
+          target: ip.tos
+          value: 176
+          note: TOS=0xB0 (DSCP=44, ECN=0)
+      response_class:
+        positive: RST-ACK from PortA
+        negative: anything else
+    - id: F1.2.dscp_45
+      description: DSCP=45 (unassigned), ECN=0 — TOS byte = 0xB4
+      skeleton: SYN
+      actions:
+        - action: modify
+          target: ip.tos
+          value: 180
+          note: TOS=0xB4 (DSCP=45, ECN=0)
+      response_class:
+        positive: RST-ACK from PortA
+        negative: anything else
+    - id: F1.2.dscp_46
+      description: DSCP=46 (EF), ECN=0 — TOS byte = 0xB8
+      skeleton: SYN
+      actions:
+        - action: modify
+          target: ip.tos
+          value: 184
+          note: TOS=0xB8 (DSCP=46, ECN=0)
+      response_class:
+        positive: RST-ACK from PortA
+        negative: anything else
+    - id: F1.2.dscp_47
+      description: DSCP=47 (unassigned), ECN=0 — TOS byte = 0xBC
+      skeleton: SYN
+      actions:
+        - action: modify
+          target: ip.tos
+          value: 188
+          note: TOS=0xBC (DSCP=47, ECN=0)
+      response_class:
+        positive: RST-ACK from PortA
+        negative: anything else
+    - id: F1.2.dscp_48
+      description: DSCP=48 (CS6), ECN=0 — TOS byte = 0xC0
+      skeleton: SYN
+      actions:
+        - action: modify
+          target: ip.tos
+          value: 192
+          note: TOS=0xC0 (DSCP=48, ECN=0)
+      response_class:
+        positive: RST-ACK from PortA
+        negative: anything else
+    - id: F1.2.dscp_49
+      description: DSCP=49 (unassigned), ECN=0 — TOS byte = 0xC4
+      skeleton: SYN
+      actions:
+        - action: modify
+          target: ip.tos
+          value: 196
+          note: TOS=0xC4 (DSCP=49, ECN=0)
+      response_class:
+        positive: RST-ACK from PortA
+        negative: anything else
+    - id: F1.2.dscp_50
+      description: DSCP=50 (unassigned), ECN=0 — TOS byte = 0xC8
+      skeleton: SYN
+      actions:
+        - action: modify
+          target: ip.tos
+          value: 200
+          note: TOS=0xC8 (DSCP=50, ECN=0)
+      response_class:
+        positive: RST-ACK from PortA
+        negative: anything else
+    - id: F1.2.dscp_51
+      description: DSCP=51 (unassigned), ECN=0 — TOS byte = 0xCC
+      skeleton: SYN
+      actions:
+        - action: modify
+          target: ip.tos
+          value: 204
+          note: TOS=0xCC (DSCP=51, ECN=0)
+      response_class:
+        positive: RST-ACK from PortA
+        negative: anything else
+    - id: F1.2.dscp_52
+      description: DSCP=52 (unassigned), ECN=0 — TOS byte = 0xD0
+      skeleton: SYN
+      actions:
+        - action: modify
+          target: ip.tos
+          value: 208
+          note: TOS=0xD0 (DSCP=52, ECN=0)
+      response_class:
+        positive: RST-ACK from PortA
+        negative: anything else
+    - id: F1.2.dscp_53
+      description: DSCP=53 (unassigned), ECN=0 — TOS byte = 0xD4
+      skeleton: SYN
+      actions:
+        - action: modify
+          target: ip.tos
+          value: 212
+          note: TOS=0xD4 (DSCP=53, ECN=0)
+      response_class:
+        positive: RST-ACK from PortA
+        negative: anything else
+    - id: F1.2.dscp_54
+      description: DSCP=54 (unassigned), ECN=0 — TOS byte = 0xD8
+      skeleton: SYN
+      actions:
+        - action: modify
+          target: ip.tos
+          value: 216
+          note: TOS=0xD8 (DSCP=54, ECN=0)
+      response_class:
+        positive: RST-ACK from PortA
+        negative: anything else
+    - id: F1.2.dscp_55
+      description: DSCP=55 (unassigned), ECN=0 — TOS byte = 0xDC
+      skeleton: SYN
+      actions:
+        - action: modify
+          target: ip.tos
+          value: 220
+          note: TOS=0xDC (DSCP=55, ECN=0)
+      response_class:
+        positive: RST-ACK from PortA
+        negative: anything else
+    - id: F1.2.dscp_56
+      description: DSCP=56 (CS7), ECN=0 — TOS byte = 0xE0
+      skeleton: SYN
+      actions:
+        - action: modify
+          target: ip.tos
+          value: 224
+          note: TOS=0xE0 (DSCP=56, ECN=0)
+      response_class:
+        positive: RST-ACK from PortA
+        negative: anything else
+    - id: F1.2.dscp_57
+      description: DSCP=57 (unassigned), ECN=0 — TOS byte = 0xE4
+      skeleton: SYN
+      actions:
+        - action: modify
+          target: ip.tos
+          value: 228
+          note: TOS=0xE4 (DSCP=57, ECN=0)
+      response_class:
+        positive: RST-ACK from PortA
+        negative: anything else
+    - id: F1.2.dscp_58
+      description: DSCP=58 (unassigned), ECN=0 — TOS byte = 0xE8
+      skeleton: SYN
+      actions:
+        - action: modify
+          target: ip.tos
+          value: 232
+          note: TOS=0xE8 (DSCP=58, ECN=0)
+      response_class:
+        positive: RST-ACK from PortA
+        negative: anything else
+    - id: F1.2.dscp_59
+      description: DSCP=59 (unassigned), ECN=0 — TOS byte = 0xEC
+      skeleton: SYN
+      actions:
+        - action: modify
+          target: ip.tos
+          value: 236
+          note: TOS=0xEC (DSCP=59, ECN=0)
+      response_class:
+        positive: RST-ACK from PortA
+        negative: anything else
+    - id: F1.2.dscp_60
+      description: DSCP=60 (unassigned), ECN=0 — TOS byte = 0xF0
+      skeleton: SYN
+      actions:
+        - action: modify
+          target: ip.tos
+          value: 240
+          note: TOS=0xF0 (DSCP=60, ECN=0)
+      response_class:
+        positive: RST-ACK from PortA
+        negative: anything else
+    - id: F1.2.dscp_61
+      description: DSCP=61 (unassigned), ECN=0 — TOS byte = 0xF4
+      skeleton: SYN
+      actions:
+        - action: modify
+          target: ip.tos
+          value: 244
+          note: TOS=0xF4 (DSCP=61, ECN=0)
+      response_class:
+        positive: RST-ACK from PortA
+        negative: anything else
+    - id: F1.2.dscp_62
+      description: DSCP=62 (unassigned), ECN=0 — TOS byte = 0xF8
+      skeleton: SYN
+      actions:
+        - action: modify
+          target: ip.tos
+          value: 248
+          note: TOS=0xF8 (DSCP=62, ECN=0)
+      response_class:
+        positive: RST-ACK from PortA
+        negative: anything else
+    - id: F1.2.dscp_63
+      description: DSCP=63 (unassigned), ECN=0 — TOS byte = 0xFC
+      skeleton: SYN
+      actions:
+        - action: modify
+          target: ip.tos
+          value: 252
+          note: TOS=0xFC (DSCP=63, ECN=0)
+      response_class:
+        positive: RST-ACK from PortA
+        negative: anything else
+    - id: F1.2.ecn_1
+      description: ECN=1 (ECT(1)), DSCP=0 — TOS byte = 0x01
+      skeleton: SYN
+      actions:
+        - action: modify
+          target: ip.tos
+          value: 1
+          note: TOS=0x01 (DSCP=0, ECN=1/ECT(1))
+      response_class:
+        positive: RST-ACK from PortA
+        negative: anything else
+    - id: F1.2.ecn_2
+      description: ECN=2 (ECT(0)), DSCP=0 — TOS byte = 0x02
+      skeleton: SYN
+      actions:
+        - action: modify
+          target: ip.tos
+          value: 2
+          note: TOS=0x02 (DSCP=0, ECN=2/ECT(0))
+      response_class:
+        positive: RST-ACK from PortA
+        negative: anything else
+    - id: F1.2.ecn_3
+      description: ECN=3 (CE), DSCP=0 — TOS byte = 0x03
+      skeleton: SYN
+      actions:
+        - action: modify
+          target: ip.tos
+          value: 3
+          note: TOS=0x03 (DSCP=0, ECN=3/CE)
+      response_class:
+        positive: RST-ACK from PortA
+        negative: anything else

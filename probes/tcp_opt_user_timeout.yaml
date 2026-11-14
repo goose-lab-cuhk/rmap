@@ -1,0 +1,173 @@
+family: F4.14
+name: tcp_opt_user_timeout
+region: R4_tcp_option
+hypothesis: TCP User Timeout Option (kind=28, RFC 5482). The length axis covers fixed-TLV parsing, and semantic probes vary the granularity bit plus the 15-bit timeout value.
+generated_at: "2026-07-08T16:17:40Z"
+generator_version: probegrammar 0.1.0
+probes:
+    - id: F4.14.length_zero
+      description: UTO with length=0 (C.1), self-consistent (value sized to the declared length).
+      skeleton: SYN
+      actions:
+        - action: modify
+          option:
+            layer: tcp
+            kind: 28
+            length: 0
+          note: length=C.1 (0), self-consistent UTO of that length
+      response_class:
+        positive: RST-ACK from PortA
+        negative: anything else
+    - id: F4.14.length_canonical
+      description: UTO with length=4 (C.5), self-consistent (value sized to the declared length).
+      skeleton: SYN
+      actions:
+        - action: modify
+          option:
+            layer: tcp
+            kind: 28
+            length: 4
+            data: "8005"
+          note: length=C.5 (4), self-consistent UTO of that length
+      response_class:
+        positive: RST-ACK from PortA
+        negative: anything else
+    - id: F4.14.length_area_overflow
+      description: UTO with length=5 (C.8), self-consistent (value sized to the declared length).
+      skeleton: SYN
+      actions:
+        - action: modify
+          option:
+            layer: tcp
+            kind: 28
+            length: 5
+            data: "800500"
+          note: length=C.8 (5), self-consistent UTO of that length
+      response_class:
+        positive: RST-ACK from PortA
+        negative: anything else
+    - id: F4.14.value_zero
+      description: UTO with encoded scalar value=0x0000 (A.1).
+      skeleton: SYN
+      actions:
+        - action: modify
+          option:
+            layer: tcp
+            kind: 28
+            length: 4
+            data: "0000"
+          note: semantic UTO value=A.1
+      response_class:
+        positive: RST-ACK from PortA
+        negative: anything else
+    - id: F4.14.value_representable_max
+      description: UTO with encoded scalar value=0xffff (A.7).
+      skeleton: SYN
+      actions:
+        - action: modify
+          option:
+            layer: tcp
+            kind: 28
+            length: 4
+            data: "ffff"
+          note: semantic UTO value=A.7
+      response_class:
+        positive: RST-ACK from PortA
+        negative: anything else
+    - id: F4.14.dup_canonical_same
+      skeleton: SYN
+      actions:
+        - action: modify
+          option:
+            layer: tcp
+            kind: 28
+            length: 4
+            data: "8005"
+          note: canonical UTO (length=4, value=0x8005)
+        - action: duplicate
+          option_ref:
+            kind: 28
+          note: second UTO - byte-identical clone
+      response_class:
+        positive: RST-ACK from PortA
+        negative: anything else
+    - id: F4.14.dup_canonical_first_length_below_min
+      skeleton: SYN
+      actions:
+        - action: modify
+          option:
+            layer: tcp
+            kind: 28
+            length: 4
+            data: "8005"
+          note: canonical UTO (length=4, value=0x8005)
+        - action: modify
+          option:
+            layer: tcp
+            kind: 28
+            length: 3
+            data: "80"
+          note: "mutation: length=3 - below 4-byte minimum (self-consistent)"
+      response_class:
+        positive: RST-ACK from PortA
+        negative: anything else
+    - id: F4.14.dup_canonical_first_value_max
+      skeleton: SYN
+      actions:
+        - action: modify
+          option:
+            layer: tcp
+            kind: 28
+            length: 4
+            data: "8005"
+          note: canonical UTO (length=4, value=0x8005)
+        - action: modify
+          option:
+            layer: tcp
+            kind: 28
+            length: 4
+            data: "ffff"
+          note: "mutation: UTO value=0xffff"
+      response_class:
+        positive: RST-ACK from PortA
+        negative: anything else
+    - id: F4.14.dup_mutation_first_length_below_min
+      skeleton: SYN
+      actions:
+        - action: modify
+          option:
+            layer: tcp
+            kind: 28
+            length: 3
+            data: "80"
+          note: "mutation: length=3 - below 4-byte minimum (self-consistent)"
+        - action: modify
+          option:
+            layer: tcp
+            kind: 28
+            length: 4
+            data: "8005"
+          note: canonical UTO (length=4, value=0x8005)
+      response_class:
+        positive: RST-ACK from PortA
+        negative: anything else
+    - id: F4.14.dup_mutation_first_value_max
+      skeleton: SYN
+      actions:
+        - action: modify
+          option:
+            layer: tcp
+            kind: 28
+            length: 4
+            data: "ffff"
+          note: "mutation: UTO value=0xffff"
+        - action: modify
+          option:
+            layer: tcp
+            kind: 28
+            length: 4
+            data: "8005"
+          note: canonical UTO (length=4, value=0x8005)
+      response_class:
+        positive: RST-ACK from PortA
+        negative: anything else

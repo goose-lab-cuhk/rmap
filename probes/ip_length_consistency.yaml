@@ -1,0 +1,262 @@
+family: F1.1
+name: ip_length_consistency
+region: R1_ip_header
+hypothesis: "Joint mutation of ip.ihl and ip.totlen across C.* classes. Three sweeps: IHL varied with canonical totlen, IHL varied with consistent totlen (= ihl*4 + 40), and totlen varied with canonical IHL."
+generated_at: "2026-07-08T16:17:40Z"
+generator_version: probegrammar 0.1.0
+probes:
+    - id: F1.1.ihl_zero_totlen_canonical
+      description: IHL=0 (C.1), totlen=canonical (60) — IHL anomalous, totlen claims standard packet size.
+      skeleton: SYN
+      actions:
+        - action: modify
+          target: ip.ihl
+          value: 0
+          note: ihl=C.1 (0)
+        - action: modify
+          target: ip.totlen
+          value: 60
+          note: totlen=canonical (60)
+      response_class:
+        positive: RST-ACK from PortA
+        negative: anything else
+    - id: F1.1.ihl_below_minimum_totlen_canonical
+      description: IHL=4 (C.2), totlen=canonical (60) — IHL anomalous, totlen claims standard packet size.
+      skeleton: SYN
+      actions:
+        - action: modify
+          target: ip.ihl
+          value: 4
+          note: ihl=C.2 (4)
+        - action: modify
+          target: ip.totlen
+          value: 60
+          note: totlen=canonical (60)
+      response_class:
+        positive: RST-ACK from PortA
+        negative: anything else
+    - id: F1.1.ihl_min_plus_one_unit_totlen_canonical
+      description: IHL=6 (C.4), totlen=canonical (60) — IHL anomalous, totlen claims standard packet size.
+      skeleton: SYN
+      actions:
+        - action: modify
+          target: ip.ihl
+          value: 6
+          note: ihl=C.4 (6)
+        - action: modify
+          target: ip.totlen
+          value: 60
+          note: totlen=canonical (60)
+      response_class:
+        positive: RST-ACK from PortA
+        negative: anything else
+    - id: F1.1.ihl_max_fitting_totlen_canonical
+      description: IHL=14 (C.6), totlen=canonical (60) — IHL anomalous, totlen claims standard packet size.
+      skeleton: SYN
+      actions:
+        - action: modify
+          target: ip.ihl
+          value: 14
+          note: ihl=C.6 (14)
+        - action: modify
+          target: ip.totlen
+          value: 60
+          note: totlen=canonical (60)
+      response_class:
+        positive: RST-ACK from PortA
+        negative: anything else
+    - id: F1.1.ihl_area_max_totlen_canonical
+      description: IHL=15 (C.7), totlen=canonical (60) — IHL anomalous, totlen claims standard packet size.
+      skeleton: SYN
+      actions:
+        - action: modify
+          target: ip.ihl
+          value: 15
+          note: ihl=C.7 (15)
+        - action: modify
+          target: ip.totlen
+          value: 60
+          note: totlen=canonical (60)
+      response_class:
+        positive: RST-ACK from PortA
+        negative: anything else
+    - id: F1.1.ihl_zero_totlen_consistent
+      description: IHL=0 (C.1), totlen=40 (= ihl*4 + 40) — internally consistent packet size despite anomalous IHL.
+      skeleton: SYN
+      actions:
+        - action: modify
+          target: ip.ihl
+          value: 0
+          note: ihl=C.1 (0)
+        - action: modify
+          target: ip.totlen
+          value: 40
+          note: totlen=40 (consistent with ihl=0)
+      response_class:
+        positive: RST-ACK from PortA
+        negative: anything else
+    - id: F1.1.ihl_below_minimum_totlen_consistent
+      description: IHL=4 (C.2), totlen=56 (= ihl*4 + 40) — internally consistent packet size despite anomalous IHL.
+      skeleton: SYN
+      actions:
+        - action: modify
+          target: ip.ihl
+          value: 4
+          note: ihl=C.2 (4)
+        - action: modify
+          target: ip.totlen
+          value: 56
+          note: totlen=56 (consistent with ihl=4)
+      response_class:
+        positive: RST-ACK from PortA
+        negative: anything else
+    - id: F1.1.ihl_min_plus_one_unit_totlen_consistent
+      description: IHL=6 (C.4), totlen=64 (= ihl*4 + 40) — internally consistent packet size despite anomalous IHL.
+      skeleton: SYN
+      actions:
+        - action: modify
+          target: ip.ihl
+          value: 6
+          note: ihl=C.4 (6)
+        - action: modify
+          target: ip.totlen
+          value: 64
+          note: totlen=64 (consistent with ihl=6)
+      response_class:
+        positive: RST-ACK from PortA
+        negative: anything else
+    - id: F1.1.ihl_max_fitting_totlen_consistent
+      description: IHL=14 (C.6), totlen=96 (= ihl*4 + 40) — internally consistent packet size despite anomalous IHL.
+      skeleton: SYN
+      actions:
+        - action: modify
+          target: ip.ihl
+          value: 14
+          note: ihl=C.6 (14)
+        - action: modify
+          target: ip.totlen
+          value: 96
+          note: totlen=96 (consistent with ihl=14)
+      response_class:
+        positive: RST-ACK from PortA
+        negative: anything else
+    - id: F1.1.ihl_area_max_totlen_consistent
+      description: IHL=15 (C.7), totlen=100 (= ihl*4 + 40) — internally consistent packet size despite anomalous IHL.
+      skeleton: SYN
+      actions:
+        - action: modify
+          target: ip.ihl
+          value: 15
+          note: ihl=C.7 (15)
+        - action: modify
+          target: ip.totlen
+          value: 100
+          note: totlen=100 (consistent with ihl=15)
+      response_class:
+        positive: RST-ACK from PortA
+        negative: anything else
+    - id: F1.1.ihl_area_overflow_totlen_consistent
+      description: IHL=16 (C.8), totlen=104 (= ihl*4 + 40) — internally consistent packet size despite anomalous IHL.
+      skeleton: SYN
+      actions:
+        - action: modify
+          target: ip.ihl
+          value: 16
+          note: ihl=C.8 (16)
+        - action: modify
+          target: ip.totlen
+          value: 104
+          note: totlen=104 (consistent with ihl=16)
+      response_class:
+        positive: RST-ACK from PortA
+        negative: anything else
+    - id: F1.1.totlen_zero
+      description: Totlen=0 (C.1), IHL=canonical (5) — totlen anomalous, IHL standard.
+      skeleton: SYN
+      actions:
+        - action: modify
+          target: ip.ihl
+          value: 5
+          note: ihl=canonical (5)
+        - action: modify
+          target: ip.totlen
+          value: 0
+          note: totlen=C.1 (0)
+      response_class:
+        positive: RST-ACK from PortA
+        negative: anything else
+    - id: F1.1.totlen_below_minimum
+      description: Totlen=39 (C.2), IHL=canonical (5) — totlen anomalous, IHL standard.
+      skeleton: SYN
+      actions:
+        - action: modify
+          target: ip.ihl
+          value: 5
+          note: ihl=canonical (5)
+        - action: modify
+          target: ip.totlen
+          value: 39
+          note: totlen=C.2 (39)
+      response_class:
+        positive: RST-ACK from PortA
+        negative: anything else
+    - id: F1.1.totlen_exactly_min
+      description: Totlen=40 (C.3), IHL=canonical (5) — totlen anomalous, IHL standard.
+      skeleton: SYN
+      actions:
+        - action: modify
+          target: ip.ihl
+          value: 5
+          note: ihl=canonical (5)
+        - action: modify
+          target: ip.totlen
+          value: 40
+          note: totlen=C.3 (40)
+      response_class:
+        positive: RST-ACK from PortA
+        negative: anything else
+    - id: F1.1.totlen_min_plus_one_unit
+      description: Totlen=41 (C.4), IHL=canonical (5) — totlen anomalous, IHL standard.
+      skeleton: SYN
+      actions:
+        - action: modify
+          target: ip.ihl
+          value: 5
+          note: ihl=canonical (5)
+        - action: modify
+          target: ip.totlen
+          value: 41
+          note: totlen=C.4 (41)
+      response_class:
+        positive: RST-ACK from PortA
+        negative: anything else
+    - id: F1.1.totlen_max_fitting
+      description: Totlen=65534 (C.6), IHL=canonical (5) — totlen anomalous, IHL standard.
+      skeleton: SYN
+      actions:
+        - action: modify
+          target: ip.ihl
+          value: 5
+          note: ihl=canonical (5)
+        - action: modify
+          target: ip.totlen
+          value: 65534
+          note: totlen=C.6 (65534)
+      response_class:
+        positive: RST-ACK from PortA
+        negative: anything else
+    - id: F1.1.totlen_area_max
+      description: Totlen=65535 (C.7), IHL=canonical (5) — totlen anomalous, IHL standard.
+      skeleton: SYN
+      actions:
+        - action: modify
+          target: ip.ihl
+          value: 5
+          note: ihl=canonical (5)
+        - action: modify
+          target: ip.totlen
+          value: 65535
+          note: totlen=C.7 (65535)
+      response_class:
+        positive: RST-ACK from PortA
+        negative: anything else

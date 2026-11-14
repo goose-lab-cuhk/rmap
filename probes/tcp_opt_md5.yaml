@@ -1,0 +1,159 @@
+family: F4.4
+name: tcp_opt_md5
+region: R4_tcp_option
+hypothesis: "TCP-MD5 (kind=19, RFC 2385) handler detection. Routers typically implement MD5; hosts don't. MD5 is a fixed-size option (18 bytes), so the length axis emits the MD5-relevant boundaries {0, 17, 18, 19} (self-consistent), exercising the MD5 handler's own length validation."
+generated_at: "2026-07-08T16:17:40Z"
+generator_version: probegrammar 0.1.0
+probes:
+    - id: F4.4.length_zero
+      description: MD5 (kind=19) with length=0 (C.1), self-consistent (digest sized to length).
+      skeleton: SYN
+      actions:
+        - action: modify
+          option:
+            layer: tcp
+            kind: 19
+            length: 0
+          note: length=C.1 (0), self-consistent digest
+      response_class:
+        positive: RST-ACK from PortA
+        negative: anything else
+    - id: F4.4.length_canonical
+      description: MD5 (kind=19) with length=18 (C.5), self-consistent (digest sized to length).
+      skeleton: SYN
+      actions:
+        - action: modify
+          option:
+            layer: tcp
+            kind: 19
+            length: 18
+            data: "00000000000000000000000000000000"
+          note: length=C.5 (18), self-consistent digest
+      response_class:
+        positive: RST-ACK from PortA
+        negative: anything else
+    - id: F4.4.length_area_overflow
+      description: MD5 (kind=19) with length=19 (C.8), self-consistent (digest sized to length).
+      skeleton: SYN
+      actions:
+        - action: modify
+          option:
+            layer: tcp
+            kind: 19
+            length: 19
+            data: "0000000000000000000000000000000000"
+          note: length=C.8 (19), self-consistent digest
+      response_class:
+        positive: RST-ACK from PortA
+        negative: anything else
+    - id: F4.4.length_md5_minus_one
+      description: "MD5 (kind=19) with length=17 - one byte short of MD5's fixed 18-byte size (15-byte truncated digest)."
+      skeleton: SYN
+      actions:
+        - action: modify
+          option:
+            layer: tcp
+            kind: 19
+            length: 17
+            data: "000000000000000000000000000000"
+          note: length=17 (MD5 fixed 18 - 1, truncated 15-byte digest), self-consistent
+      response_class:
+        positive: RST-ACK from PortA
+        negative: anything else
+    - id: F4.4.dup_canonical_same
+      skeleton: SYN
+      actions:
+        - action: modify
+          option:
+            layer: tcp
+            kind: 19
+            length: 18
+            data: "00000000000000000000000000000000"
+          note: canonical MD5 (length=18, zero digest)
+        - action: duplicate
+          option_ref:
+            kind: 19
+          note: second MD5 — byte-identical clone via DUPLICATE verb
+      response_class:
+        positive: RST-ACK from PortA
+        negative: anything else
+    - id: F4.4.dup_canonical_first_length_below_min
+      skeleton: SYN
+      actions:
+        - action: modify
+          option:
+            layer: tcp
+            kind: 19
+            length: 18
+            data: "00000000000000000000000000000000"
+          note: canonical MD5 (length=18, zero digest)
+        - action: modify
+          option:
+            layer: tcp
+            kind: 19
+            length: 17
+            data: "000000000000000000000000000000"
+          note: "mutation: length=17 — truncated, missing one digest byte"
+      response_class:
+        positive: RST-ACK from PortA
+        negative: anything else
+    - id: F4.4.dup_canonical_first_data_mutation
+      skeleton: SYN
+      actions:
+        - action: modify
+          option:
+            layer: tcp
+            kind: 19
+            length: 18
+            data: "00000000000000000000000000000000"
+          note: canonical MD5 (length=18, zero digest)
+        - action: modify
+          option:
+            layer: tcp
+            kind: 19
+            length: 18
+            data: "deadbeefdeadbeefdeadbeefdeadbeef"
+          note: "mutation: MD5 digest=deadbeef pattern"
+      response_class:
+        positive: RST-ACK from PortA
+        negative: anything else
+    - id: F4.4.dup_mutation_first_length_below_min
+      skeleton: SYN
+      actions:
+        - action: modify
+          option:
+            layer: tcp
+            kind: 19
+            length: 17
+            data: "000000000000000000000000000000"
+          note: "mutation: length=17 — truncated, missing one digest byte"
+        - action: modify
+          option:
+            layer: tcp
+            kind: 19
+            length: 18
+            data: "00000000000000000000000000000000"
+          note: canonical MD5 (length=18, zero digest)
+      response_class:
+        positive: RST-ACK from PortA
+        negative: anything else
+    - id: F4.4.dup_mutation_first_data_mutation
+      skeleton: SYN
+      actions:
+        - action: modify
+          option:
+            layer: tcp
+            kind: 19
+            length: 18
+            data: "deadbeefdeadbeefdeadbeefdeadbeef"
+          note: "mutation: MD5 digest=deadbeef pattern"
+        - action: modify
+          option:
+            layer: tcp
+            kind: 19
+            length: 18
+            data: "00000000000000000000000000000000"
+          note: canonical MD5 (length=18, zero digest)
+      response_class:
+        positive: RST-ACK from PortA
+        negative: anything else

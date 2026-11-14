@@ -1,0 +1,157 @@
+family: F3.3
+name: tcp_reserved
+region: R3_tcp_header
+hypothesis: "Does the stack ignore non-zero reserved bits per RFC 9293's MUST-ignore rule? Some middleboxes drop on any non-zero reserved bits."
+generated_at: "2026-07-08T16:17:40Z"
+generator_version: probegrammar 0.1.0
+probes:
+    - id: F3.3.reserved_1
+      skeleton: SYN
+      actions:
+        - action: modify
+          target: tcp.reserved
+          value: 1
+          note: reserved nibble = 0x1
+      response_class:
+        positive: RST-ACK from PortA
+        negative: anything else
+    - id: F3.3.reserved_2
+      skeleton: SYN
+      actions:
+        - action: modify
+          target: tcp.reserved
+          value: 2
+          note: reserved nibble = 0x2
+      response_class:
+        positive: RST-ACK from PortA
+        negative: anything else
+    - id: F3.3.reserved_3
+      skeleton: SYN
+      actions:
+        - action: modify
+          target: tcp.reserved
+          value: 3
+          note: reserved nibble = 0x3
+      response_class:
+        positive: RST-ACK from PortA
+        negative: anything else
+    - id: F3.3.reserved_4
+      skeleton: SYN
+      actions:
+        - action: modify
+          target: tcp.reserved
+          value: 4
+          note: reserved nibble = 0x4
+      response_class:
+        positive: RST-ACK from PortA
+        negative: anything else
+    - id: F3.3.reserved_5
+      skeleton: SYN
+      actions:
+        - action: modify
+          target: tcp.reserved
+          value: 5
+          note: reserved nibble = 0x5
+      response_class:
+        positive: RST-ACK from PortA
+        negative: anything else
+    - id: F3.3.reserved_6
+      skeleton: SYN
+      actions:
+        - action: modify
+          target: tcp.reserved
+          value: 6
+          note: reserved nibble = 0x6
+      response_class:
+        positive: RST-ACK from PortA
+        negative: anything else
+    - id: F3.3.reserved_7
+      skeleton: SYN
+      actions:
+        - action: modify
+          target: tcp.reserved
+          value: 7
+          note: reserved nibble = 0x7
+      response_class:
+        positive: RST-ACK from PortA
+        negative: anything else
+    - id: F3.3.reserved_8
+      skeleton: SYN
+      actions:
+        - action: modify
+          target: tcp.reserved
+          value: 8
+          note: reserved nibble = 0x8
+      response_class:
+        positive: RST-ACK from PortA
+        negative: anything else
+    - id: F3.3.reserved_9
+      skeleton: SYN
+      actions:
+        - action: modify
+          target: tcp.reserved
+          value: 9
+          note: reserved nibble = 0x9
+      response_class:
+        positive: RST-ACK from PortA
+        negative: anything else
+    - id: F3.3.reserved_10
+      skeleton: SYN
+      actions:
+        - action: modify
+          target: tcp.reserved
+          value: 10
+          note: reserved nibble = 0xa
+      response_class:
+        positive: RST-ACK from PortA
+        negative: anything else
+    - id: F3.3.reserved_11
+      skeleton: SYN
+      actions:
+        - action: modify
+          target: tcp.reserved
+          value: 11
+          note: reserved nibble = 0xb
+      response_class:
+        positive: RST-ACK from PortA
+        negative: anything else
+    - id: F3.3.reserved_12
+      skeleton: SYN
+      actions:
+        - action: modify
+          target: tcp.reserved
+          value: 12
+          note: reserved nibble = 0xc
+      response_class:
+        positive: RST-ACK from PortA
+        negative: anything else
+    - id: F3.3.reserved_13
+      skeleton: SYN
+      actions:
+        - action: modify
+          target: tcp.reserved
+          value: 13
+          note: reserved nibble = 0xd
+      response_class:
+        positive: RST-ACK from PortA
+        negative: anything else
+    - id: F3.3.reserved_14
+      skeleton: SYN
+      actions:
+        - action: modify
+          target: tcp.reserved
+          value: 14
+          note: reserved nibble = 0xe
+      response_class:
+        positive: RST-ACK from PortA
+        negative: anything else
+    - id: F3.3.reserved_15
+      skeleton: SYN
+      actions:
+        - action: modify
+          target: tcp.reserved
+          value: 15
+          note: reserved nibble = 0xf
+      response_class:
+        positive: RST-ACK from PortA
+        negative: anything else

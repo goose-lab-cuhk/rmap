@@ -1,0 +1,35 @@
+family: F3.8
+name: tcp_urg_coupling
+region: R3_tcp_header
+hypothesis: RFC 9293 §3.1 says urgptr is meaningful iff URG flag is set. The ghost-urg probe sets urgptr without URG and measures whether the stack repairs, drops, or accepts the inconsistency.
+generated_at: "2026-07-08T16:17:40Z"
+generator_version: probegrammar 0.1.0
+probes:
+    - id: F3.8.ghost_urgptr
+      skeleton: SYN
+      actions:
+        - action: modify
+          target: tcp.flags
+          value: 2
+          note: URG=0 + urgptr=0xBEEF — ghost-urg violation (value chosen for visibility; closed-port behavior is value-insensitive)
+        - action: modify
+          target: tcp.urgptr
+          value: 48879
+          note: URG=0 + urgptr=0xBEEF — ghost-urg violation (value chosen for visibility; closed-port behavior is value-insensitive)
+      response_class:
+        positive: RST-ACK from PortA
+        negative: anything else
+    - id: F3.8.consistent_with_urg
+      skeleton: SYN
+      actions:
+        - action: modify
+          target: tcp.flags
+          value: 34
+          note: URG=1 + urgptr=0xBEEF — RFC-consistent
+        - action: modify
+          target: tcp.urgptr
+          value: 48879
+          note: URG=1 + urgptr=0xBEEF — RFC-consistent
+      response_class:
+        positive: RST-ACK from PortA
+        negative: anything else

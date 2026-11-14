@@ -1,0 +1,29 @@
+family: F5.5
+name: frag_key
+region: R5_ip_fragment
+hypothesis: "Does the target key fragment reassembly on the IP-ID? The RFC reassembly key is (SrcIP, DstIP, Proto, IPID); we probe the IPID field — the one a NAT may rewrite/normalize — against a shared-key control. The proto-mismatch variant was dropped: a fragment with a mismatched protocol is near-universally left unreassembled, so it only ever timed out (no discrimination)."
+generated_at: "2026-07-09T14:03:31Z"
+generator_version: probegrammar 0.1.0
+probes:
+    - id: F5.5.different_id
+      skeleton: SYN
+      actions:
+        - action: split
+          fragments: 2
+          alignment: multiple_of_8
+          delivery_order: in_order
+          note: fragments with different IPID — should not reassemble (unless a NAT normalized the ID)
+      response_class:
+        positive: RST-ACK from PortA
+        negative: anything else
+    - id: F5.5.same_key
+      skeleton: SYN
+      actions:
+        - action: split
+          fragments: 2
+          alignment: multiple_of_8
+          delivery_order: in_order
+          note: "control: shared key, should reassemble"
+      response_class:
+        positive: RST-ACK from PortA
+        negative: anything else

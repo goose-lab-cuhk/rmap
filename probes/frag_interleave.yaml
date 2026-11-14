@@ -1,0 +1,15 @@
+family: F5.9
+name: frag_interleave
+region: R5_ip_fragment
+hypothesis: Concurrent-reassembly demultiplexing. The measured SYN (flow A) is fragmented and interleaved on the wire with a distractor SYN (flow B — a different IP-ID and source port) as a1,b1,a2,b2. A correct stack keeps the two reassemblies separate by their key and still reassembles flow A (→ reply); a stack with a single reassembly slot, or one confused by interleaving, drops flow A. Functional counterpart to F5.5, which only checks that mismatched-key fragments do NOT combine.
+generated_at: "2026-07-09T14:52:17Z"
+generator_version: probegrammar 0.1.0
+probes:
+    - id: F5.9.two_streams_diff_ipid
+      skeleton: SYN
+      actions:
+        - action: interleave
+          note: flow A + distractor flow B (different IP-ID/port), interleaved a1,b1,a2,b2
+      response_class:
+        positive: RST-ACK from PortA
+        negative: anything else

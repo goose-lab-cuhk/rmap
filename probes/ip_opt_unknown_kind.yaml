@@ -1,0 +1,56 @@
+family: F2.6
+name: ip_opt_unknown_kind
+region: R2_ip_option
+hypothesis: Parser fall-through on unknown IP option kinds. Each probe emits kind+length=2 only (no data) to isolate the kind-byte axis from content-axis interference.
+auxiliary: true
+generated_at: "2026-07-08T16:17:40Z"
+generator_version: probegrammar 0.1.0
+probes:
+    - id: F2.6.kind_30
+      skeleton: SYN
+      actions:
+        - action: modify
+          option:
+            layer: ip
+            kind: 30
+            length: 2
+          note: unknown kind, length=2 (kind+length only, no data)
+      response_class:
+        positive: RST-ACK from PortA
+        negative: anything else
+    - id: F2.6.kind_50
+      skeleton: SYN
+      actions:
+        - action: modify
+          option:
+            layer: ip
+            kind: 50
+            length: 2
+          note: unknown kind, length=2 (kind+length only, no data)
+      response_class:
+        positive: RST-ACK from PortA
+        negative: anything else
+    - id: F2.6.kind_100
+      skeleton: SYN
+      actions:
+        - action: modify
+          option:
+            layer: ip
+            kind: 100
+            length: 2
+          note: unknown kind, length=2 (kind+length only, no data)
+      response_class:
+        positive: RST-ACK from PortA
+        negative: anything else
+    - id: F2.6.kind_200
+      skeleton: SYN
+      actions:
+        - action: modify
+          option:
+            layer: ip
+            kind: 200
+            length: 2
+          note: unknown kind, length=2 (kind+length only, no data)
+      response_class:
+        positive: RST-ACK from PortA
+        negative: anything else

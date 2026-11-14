@@ -1,0 +1,167 @@
+family: F4.2
+name: tcp_opt_wscale
+region: R4_tcp_option
+hypothesis: "Window-Scale (kind=3, RFC 7323) handling: length anomalies, shift-value variants, drop, and dedup. RFC caps shift at 14; 15+ is illegal. Generated via for-loops over catalog classes."
+generated_at: "2026-07-08T16:17:40Z"
+generator_version: probegrammar 0.1.0
+probes:
+    - id: F4.2.length_zero
+      description: WS with length=0 (C.1), self-consistent (shift sized to the declared length).
+      skeleton: SYN
+      actions:
+        - action: modify
+          option:
+            layer: tcp
+            kind: 3
+            length: 0
+          note: length=C.1 (0), self-consistent WScale of that length
+      response_class:
+        positive: RST-ACK from PortA
+        negative: anything else
+    - id: F4.2.length_area_overflow
+      description: WS with length=4 (C.8), self-consistent (shift sized to the declared length).
+      skeleton: SYN
+      actions:
+        - action: modify
+          option:
+            layer: tcp
+            kind: 3
+            length: 4
+            data: "0700"
+          note: length=C.8 (4), self-consistent WScale of that length
+      response_class:
+        positive: RST-ACK from PortA
+        negative: anything else
+    - id: F4.2.value_zero
+      description: WS with scalar shift count=0 (A.1).
+      skeleton: SYN
+      actions:
+        - action: modify
+          option:
+            layer: tcp
+            kind: 3
+            length: 3
+            data: "00"
+          note: WS semantic shift=A.1
+      response_class:
+        positive: RST-ACK from PortA
+        negative: anything else
+    - id: F4.2.value_representable_max
+      description: WS with scalar shift count=255 (A.7).
+      skeleton: SYN
+      actions:
+        - action: modify
+          option:
+            layer: tcp
+            kind: 3
+            length: 3
+            data: "ff"
+          note: WS semantic shift=A.7
+      response_class:
+        positive: RST-ACK from PortA
+        negative: anything else
+    - id: F4.2.drop_existing
+      skeleton: SYN
+      actions:
+        - action: drop
+          option_ref:
+            kind: 3
+          note: drop canonical WS option
+      response_class:
+        positive: RST-ACK from PortA
+        negative: anything else
+    - id: F4.2.dup_canonical_same
+      skeleton: SYN
+      actions:
+        - action: modify
+          option:
+            layer: tcp
+            kind: 3
+            length: 3
+            data: "07"
+          note: canonical WS (length=3, shift=7)
+        - action: duplicate
+          option_ref:
+            kind: 3
+          note: second WS — byte-identical clone
+      response_class:
+        positive: RST-ACK from PortA
+        negative: anything else
+    - id: F4.2.dup_canonical_first_length_below_min
+      skeleton: SYN
+      actions:
+        - action: modify
+          option:
+            layer: tcp
+            kind: 3
+            length: 3
+            data: "07"
+          note: canonical WS (length=3, shift=7)
+        - action: modify
+          option:
+            layer: tcp
+            kind: 3
+            length: 2
+          note: "mutation: length=2 — below 3-byte minimum (self-consistent)"
+      response_class:
+        positive: RST-ACK from PortA
+        negative: anything else
+    - id: F4.2.dup_canonical_first_value_max
+      skeleton: SYN
+      actions:
+        - action: modify
+          option:
+            layer: tcp
+            kind: 3
+            length: 3
+            data: "07"
+          note: canonical WS (length=3, shift=7)
+        - action: modify
+          option:
+            layer: tcp
+            kind: 3
+            length: 3
+            data: "ff"
+          note: "mutation: WS shift=255"
+      response_class:
+        positive: RST-ACK from PortA
+        negative: anything else
+    - id: F4.2.dup_mutation_first_length_below_min
+      skeleton: SYN
+      actions:
+        - action: modify
+          option:
+            layer: tcp
+            kind: 3
+            length: 2
+          note: "mutation: length=2 — below 3-byte minimum (self-consistent)"
+        - action: modify
+          option:
+            layer: tcp
+            kind: 3
+            length: 3
+            data: "07"
+          note: canonical WS (length=3, shift=7)
+      response_class:
+        positive: RST-ACK from PortA
+        negative: anything else
+    - id: F4.2.dup_mutation_first_value_max
+      skeleton: SYN
+      actions:
+        - action: modify
+          option:
+            layer: tcp
+            kind: 3
+            length: 3
+            data: "ff"
+          note: "mutation: WS shift=255"
+        - action: modify
+          option:
+            layer: tcp
+            kind: 3
+            length: 3
+            data: "07"
+          note: canonical WS (length=3, shift=7)
+      response_class:
+        positive: RST-ACK from PortA
+        negative: anything else

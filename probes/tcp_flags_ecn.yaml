@@ -1,0 +1,67 @@
+family: F3.6
+name: tcp_flags_ecn
+region: R3_tcp_header
+hypothesis: ECN-bit handling per RFC 3168 / 8311. Tests both SYN-anchored ECN combinations (legitimate handshake region) and ECN bits in non-SYN contexts (middlebox scrubbing region).
+generated_at: "2026-07-08T16:17:40Z"
+generator_version: probegrammar 0.1.0
+probes:
+    - id: F3.6.syn_ecn_setup
+      skeleton: SYN
+      actions:
+        - action: modify
+          target: tcp.flags
+          value: 194
+          note: SYN+ECE+CWR — canonical ECN-capable handshake (RFC 3168)
+      response_class:
+        positive: RST-ACK from PortA
+        negative: anything else
+    - id: F3.6.syn_ece_only
+      skeleton: SYN
+      actions:
+        - action: modify
+          target: tcp.flags
+          value: 66
+          note: SYN+ECE — partial ECN handshake (legacy)
+      response_class:
+        positive: RST-ACK from PortA
+        negative: anything else
+    - id: F3.6.syn_cwr_only
+      skeleton: SYN
+      actions:
+        - action: modify
+          target: tcp.flags
+          value: 130
+          note: SYN+CWR — RFC-illegal alone
+      response_class:
+        positive: RST-ACK from PortA
+        negative: anything else
+    - id: F3.6.ece_only
+      skeleton: bare
+      actions:
+        - action: modify
+          target: tcp.flags
+          value: 64
+          note: ECE alone — middlebox ECE-scrubbing test
+      response_class:
+        positive: RST-ACK from PortA
+        negative: anything else
+    - id: F3.6.cwr_only
+      skeleton: bare
+      actions:
+        - action: modify
+          target: tcp.flags
+          value: 128
+          note: CWR alone — middlebox CWR-scrubbing test
+      response_class:
+        positive: RST-ACK from PortA
+        negative: anything else
+    - id: F3.6.all_ecn_bits
+      skeleton: bare
+      actions:
+        - action: modify
+          target: tcp.flags
+          value: 192
+          note: ECE+CWR without SYN — both ECN bits in non-SYN context
+      response_class:
+        positive: RST-ACK from PortA
+        negative: anything else

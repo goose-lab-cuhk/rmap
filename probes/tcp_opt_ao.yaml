@@ -1,0 +1,285 @@
+family: F4.5
+name: tcp_opt_ao
+region: R4_tcp_option
+hypothesis: TCP-AO handling (kind=29, RFC 5925). Router-leaning option. Variable length (16-40 bytes) — C.* axis is richer than fixed-length TCP options. Generated via for-loops over catalog classes.
+generated_at: "2026-07-08T16:17:40Z"
+generator_version: probegrammar 0.1.0
+probes:
+    - id: F4.5.length_zero
+      description: AO with length=0 (C.1), MAC=zeros.
+      skeleton: SYN
+      actions:
+        - action: modify
+          option:
+            layer: tcp
+            kind: 29
+            length: 0
+          note: length=C.1 (0), MAC=zeros
+      response_class:
+        positive: RST-ACK from PortA
+        negative: anything else
+    - id: F4.5.length_below_minimum
+      description: AO with length=15 (C.2), MAC=zeros.
+      skeleton: SYN
+      actions:
+        - action: modify
+          option:
+            layer: tcp
+            kind: 29
+            length: 15
+            data: "00000000000000000000000000"
+          note: length=C.2 (15), MAC=zeros
+      response_class:
+        positive: RST-ACK from PortA
+        negative: anything else
+    - id: F4.5.length_exactly_min
+      description: AO with length=16 (C.3), MAC=zeros.
+      skeleton: SYN
+      actions:
+        - action: modify
+          option:
+            layer: tcp
+            kind: 29
+            length: 16
+            data: "0000000000000000000000000000"
+          note: length=C.3 (16), MAC=zeros
+      response_class:
+        positive: RST-ACK from PortA
+        negative: anything else
+    - id: F4.5.length_min_plus_one_unit
+      description: AO with length=17 (C.4), MAC=zeros.
+      skeleton: SYN
+      actions:
+        - action: modify
+          option:
+            layer: tcp
+            kind: 29
+            length: 17
+            data: "000000000000000000000000000000"
+          note: length=C.4 (17), MAC=zeros
+      response_class:
+        positive: RST-ACK from PortA
+        negative: anything else
+    - id: F4.5.length_max_fitting
+      description: AO with length=39 (C.6), MAC=zeros.
+      skeleton: SYN
+      actions:
+        - action: modify
+          option:
+            layer: tcp
+            kind: 29
+            length: 39
+            data: "00000000000000000000000000000000000000000000000000000000000000000000000000"
+          note: length=C.6 (39), MAC=zeros
+      response_class:
+        positive: RST-ACK from PortA
+        negative: anything else
+    - id: F4.5.length_area_max
+      description: AO with length=40 (C.7), MAC=zeros.
+      skeleton: SYN
+      actions:
+        - action: modify
+          option:
+            layer: tcp
+            kind: 29
+            length: 40
+            data: "0000000000000000000000000000000000000000000000000000000000000000000000000000"
+          note: length=C.7 (40), MAC=zeros
+      response_class:
+        positive: RST-ACK from PortA
+        negative: anything else
+    - id: F4.5.length_area_overflow
+      description: AO with length=41 (C.8), MAC=zeros.
+      skeleton: SYN
+      actions:
+        - action: modify
+          option:
+            layer: tcp
+            kind: 29
+            length: 41
+            data: "000000000000000000000000000000000000000000000000000000000000000000000000000000"
+          note: length=C.8 (41), MAC=zeros
+      response_class:
+        positive: RST-ACK from PortA
+        negative: anything else
+    - id: F4.5.data_pattern_deadbeef
+      description: AO with canonical length=16, MAC=pattern_deadbeef.
+      skeleton: SYN
+      actions:
+        - action: modify
+          option:
+            layer: tcp
+            kind: 29
+            length: 16
+            data: "deadbeefdeadbeefdeadbeefdead"
+          note: length=canonical, MAC=F.2
+      response_class:
+        positive: RST-ACK from PortA
+        negative: anything else
+    - id: F4.5.data_more_than_length
+      description: AO declares length=16 (14 MAC bytes) but carries 18 MAC bytes — 4 trailing bytes spill past the declared boundary.
+      skeleton: SYN
+      actions:
+        - action: modify
+          option:
+            layer: tcp
+            kind: 29
+            length: 16
+            data: "deadbeefdeadbeefdeadbeefdeadbeefdead"
+          note: declared length=16, actual MAC=18 bytes (data > length)
+      response_class:
+        positive: RST-ACK from PortA
+        negative: anything else
+    - id: F4.5.data_less_than_length
+      description: AO declares length=16 (14 MAC bytes) but carries only 10 MAC bytes — a length-trusting receiver over-reads 4 bytes past the actual end.
+      skeleton: SYN
+      actions:
+        - action: modify
+          option:
+            layer: tcp
+            kind: 29
+            length: 16
+            data: "deadbeefdeadbeefdead"
+          note: declared length=16, actual MAC=10 bytes (data < length)
+      response_class:
+        positive: RST-ACK from PortA
+        negative: anything else
+    - id: F4.5.keyid_max
+      description: AO with KeyID=255, RNextKeyID=0, MAC=zeros.
+      skeleton: SYN
+      actions:
+        - action: modify
+          option:
+            layer: tcp
+            kind: 29
+            length: 16
+            data: "ff00000000000000000000000000"
+          note: semantic AO KeyID=max
+      response_class:
+        positive: RST-ACK from PortA
+        negative: anything else
+    - id: F4.5.rnextkeyid_max
+      description: AO with KeyID=0, RNextKeyID=255, MAC=zeros.
+      skeleton: SYN
+      actions:
+        - action: modify
+          option:
+            layer: tcp
+            kind: 29
+            length: 16
+            data: "00ff000000000000000000000000"
+          note: semantic AO RNextKeyID=max
+      response_class:
+        positive: RST-ACK from PortA
+        negative: anything else
+    - id: F4.5.mac_pattern_deadbeef
+      description: AO with KeyID/RNextKeyID=0 and MAC bytes set to the DEADBEEF pattern.
+      skeleton: SYN
+      actions:
+        - action: modify
+          option:
+            layer: tcp
+            kind: 29
+            length: 16
+            data: "0000deadbeefdeadbeefdeadbeef"
+          note: semantic AO MAC=deadbeef pattern, key ids zero
+      response_class:
+        positive: RST-ACK from PortA
+        negative: anything else
+    - id: F4.5.dup_canonical_same
+      skeleton: SYN
+      actions:
+        - action: modify
+          option:
+            layer: tcp
+            kind: 29
+            length: 16
+            data: "0000000000000000000000000000"
+          note: canonical AO (length=16, MAC=zeros)
+        - action: duplicate
+          option_ref:
+            kind: 29
+          note: second AO — byte-identical clone
+      response_class:
+        positive: RST-ACK from PortA
+        negative: anything else
+    - id: F4.5.dup_canonical_first_length_below_min
+      skeleton: SYN
+      actions:
+        - action: modify
+          option:
+            layer: tcp
+            kind: 29
+            length: 16
+            data: "0000000000000000000000000000"
+          note: canonical AO (length=16, MAC=zeros)
+        - action: modify
+          option:
+            layer: tcp
+            kind: 29
+            length: 15
+            data: "00000000000000000000000000"
+          note: "mutation: length=15 — truncated below 16-byte minimum"
+      response_class:
+        positive: RST-ACK from PortA
+        negative: anything else
+    - id: F4.5.dup_canonical_first_data_mutation
+      skeleton: SYN
+      actions:
+        - action: modify
+          option:
+            layer: tcp
+            kind: 29
+            length: 16
+            data: "0000000000000000000000000000"
+          note: canonical AO (length=16, MAC=zeros)
+        - action: modify
+          option:
+            layer: tcp
+            kind: 29
+            length: 16
+            data: "0000deadbeefdeadbeefdeadbeef"
+          note: "mutation: AO MAC=deadbeef pattern"
+      response_class:
+        positive: RST-ACK from PortA
+        negative: anything else
+    - id: F4.5.dup_mutation_first_length_below_min
+      skeleton: SYN
+      actions:
+        - action: modify
+          option:
+            layer: tcp
+            kind: 29
+            length: 15
+            data: "00000000000000000000000000"
+          note: "mutation: length=15 — truncated below 16-byte minimum"
+        - action: modify
+          option:
+            layer: tcp
+            kind: 29
+            length: 16
+            data: "0000000000000000000000000000"
+          note: canonical AO (length=16, MAC=zeros)
+      response_class:
+        positive: RST-ACK from PortA
+        negative: anything else
+    - id: F4.5.dup_mutation_first_data_mutation
+      skeleton: SYN
+      actions:
+        - action: modify
+          option:
+            layer: tcp
+            kind: 29
+            length: 16
+            data: "0000deadbeefdeadbeefdeadbeef"
+          note: "mutation: AO MAC=deadbeef pattern"
+        - action: modify
+          option:
+            layer: tcp
+            kind: 29
+            length: 16
+            data: "0000000000000000000000000000"
+          note: canonical AO (length=16, MAC=zeros)
+      response_class:
+        positive: RST-ACK from PortA
+        negative: anything else

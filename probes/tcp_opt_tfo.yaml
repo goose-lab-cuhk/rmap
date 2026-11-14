@@ -1,0 +1,253 @@
+family: F4.7
+name: tcp_opt_tfo
+region: R4_tcp_option
+hypothesis: TFO Cookie (kind=34, RFC 7413) handling. TFO-aware vs TFO-blind stacks. Variable length (2-18 bytes). Generated via for-loops over catalog classes.
+generated_at: "2026-07-08T16:17:40Z"
+generator_version: probegrammar 0.1.0
+probes:
+    - id: F4.7.length_zero
+      description: TFO with length=0 (C.1), cookie=zeros.
+      skeleton: SYN
+      actions:
+        - action: modify
+          option:
+            layer: tcp
+            kind: 34
+            length: 0
+          note: length=C.1 (0), cookie=zeros
+      response_class:
+        positive: RST-ACK from PortA
+        negative: anything else
+    - id: F4.7.length_below_minimum
+      description: TFO with length=1 (C.2), cookie=zeros.
+      skeleton: SYN
+      actions:
+        - action: modify
+          option:
+            layer: tcp
+            kind: 34
+            length: 1
+          note: length=C.2 (1), cookie=zeros
+      response_class:
+        positive: RST-ACK from PortA
+        negative: anything else
+    - id: F4.7.length_exactly_min
+      description: TFO with length=2 (C.3), cookie=zeros.
+      skeleton: SYN
+      actions:
+        - action: modify
+          option:
+            layer: tcp
+            kind: 34
+            length: 2
+          note: length=C.3 (2), cookie=zeros
+      response_class:
+        positive: RST-ACK from PortA
+        negative: anything else
+    - id: F4.7.length_min_plus_one_unit
+      description: TFO with length=3 (C.4), cookie=zeros.
+      skeleton: SYN
+      actions:
+        - action: modify
+          option:
+            layer: tcp
+            kind: 34
+            length: 3
+            data: "00"
+          note: length=C.4 (3), cookie=zeros
+      response_class:
+        positive: RST-ACK from PortA
+        negative: anything else
+    - id: F4.7.length_canonical
+      description: TFO with length=10 (C.5), cookie=zeros.
+      skeleton: SYN
+      actions:
+        - action: modify
+          option:
+            layer: tcp
+            kind: 34
+            length: 10
+            data: "0000000000000000"
+          note: length=C.5 (10), cookie=zeros
+      response_class:
+        positive: RST-ACK from PortA
+        negative: anything else
+    - id: F4.7.length_max_fitting
+      description: TFO with length=17 (C.6), cookie=zeros.
+      skeleton: SYN
+      actions:
+        - action: modify
+          option:
+            layer: tcp
+            kind: 34
+            length: 17
+            data: "000000000000000000000000000000"
+          note: length=C.6 (17), cookie=zeros
+      response_class:
+        positive: RST-ACK from PortA
+        negative: anything else
+    - id: F4.7.length_area_max
+      description: TFO with length=18 (C.7), cookie=zeros.
+      skeleton: SYN
+      actions:
+        - action: modify
+          option:
+            layer: tcp
+            kind: 34
+            length: 18
+            data: "00000000000000000000000000000000"
+          note: length=C.7 (18), cookie=zeros
+      response_class:
+        positive: RST-ACK from PortA
+        negative: anything else
+    - id: F4.7.length_area_overflow
+      description: TFO with length=19 (C.8), cookie=zeros.
+      skeleton: SYN
+      actions:
+        - action: modify
+          option:
+            layer: tcp
+            kind: 34
+            length: 19
+            data: "0000000000000000000000000000000000"
+          note: length=C.8 (19), cookie=zeros
+      response_class:
+        positive: RST-ACK from PortA
+        negative: anything else
+    - id: F4.7.data_pattern_deadbeef
+      description: TFO with canonical length=10, cookie=pattern_deadbeef.
+      skeleton: SYN
+      actions:
+        - action: modify
+          option:
+            layer: tcp
+            kind: 34
+            length: 10
+            data: "deadbeefdeadbeef"
+          note: length=canonical, cookie=F.2
+      response_class:
+        positive: RST-ACK from PortA
+        negative: anything else
+    - id: F4.7.data_more_than_length
+      description: TFO declares length=10 (8 cookie bytes) but carries 12 cookie bytes — 4 trailing bytes spill past the declared boundary.
+      skeleton: SYN
+      actions:
+        - action: modify
+          option:
+            layer: tcp
+            kind: 34
+            length: 10
+            data: "deadbeefdeadbeefdeadbeef"
+          note: declared length=10, actual cookie=12 bytes (data > length)
+      response_class:
+        positive: RST-ACK from PortA
+        negative: anything else
+    - id: F4.7.data_less_than_length
+      description: TFO declares length=10 (8 cookie bytes) but carries only 4 cookie bytes — a length-trusting receiver over-reads 4 bytes past the actual end.
+      skeleton: SYN
+      actions:
+        - action: modify
+          option:
+            layer: tcp
+            kind: 34
+            length: 10
+            data: "deadbeef"
+          note: declared length=10, actual cookie=4 bytes (data < length)
+      response_class:
+        positive: RST-ACK from PortA
+        negative: anything else
+    - id: F4.7.dup_canonical_same
+      skeleton: SYN
+      actions:
+        - action: modify
+          option:
+            layer: tcp
+            kind: 34
+            length: 10
+            data: "0000000000000000"
+          note: canonical TFO (length=10, cookie=zeros)
+        - action: duplicate
+          option_ref:
+            kind: 34
+          note: second TFO — byte-identical clone
+      response_class:
+        positive: RST-ACK from PortA
+        negative: anything else
+    - id: F4.7.dup_canonical_first_length_below_min
+      skeleton: SYN
+      actions:
+        - action: modify
+          option:
+            layer: tcp
+            kind: 34
+            length: 10
+            data: "0000000000000000"
+          note: canonical TFO (length=10, cookie=zeros)
+        - action: modify
+          option:
+            layer: tcp
+            kind: 34
+            length: 1
+          note: "mutation: length=1 — below 2-byte minimum"
+      response_class:
+        positive: RST-ACK from PortA
+        negative: anything else
+    - id: F4.7.dup_canonical_first_data_mutation
+      skeleton: SYN
+      actions:
+        - action: modify
+          option:
+            layer: tcp
+            kind: 34
+            length: 10
+            data: "0000000000000000"
+          note: canonical TFO (length=10, cookie=zeros)
+        - action: modify
+          option:
+            layer: tcp
+            kind: 34
+            length: 10
+            data: "deadbeefdeadbeef"
+          note: "mutation: TFO cookie=deadbeef pattern"
+      response_class:
+        positive: RST-ACK from PortA
+        negative: anything else
+    - id: F4.7.dup_mutation_first_length_below_min
+      skeleton: SYN
+      actions:
+        - action: modify
+          option:
+            layer: tcp
+            kind: 34
+            length: 1
+          note: "mutation: length=1 — below 2-byte minimum"
+        - action: modify
+          option:
+            layer: tcp
+            kind: 34
+            length: 10
+            data: "0000000000000000"
+          note: canonical TFO (length=10, cookie=zeros)
+      response_class:
+        positive: RST-ACK from PortA
+        negative: anything else
+    - id: F4.7.dup_mutation_first_data_mutation
+      skeleton: SYN
+      actions:
+        - action: modify
+          option:
+            layer: tcp
+            kind: 34
+            length: 10
+            data: "deadbeefdeadbeef"
+          note: "mutation: TFO cookie=deadbeef pattern"
+        - action: modify
+          option:
+            layer: tcp
+            kind: 34
+            length: 10
+            data: "0000000000000000"
+          note: canonical TFO (length=10, cookie=zeros)
+      response_class:
+        positive: RST-ACK from PortA
+        negative: anything else

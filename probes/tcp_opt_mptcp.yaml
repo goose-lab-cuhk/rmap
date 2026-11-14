@@ -1,0 +1,397 @@
+family: F4.6
+name: tcp_opt_mptcp
+region: R4_tcp_option
+hypothesis: MP_CAPABLE (kind=30, RFC 8684) handling. Cisco ASA may replace with NOPs. Variable length (4-40 bytes). Generated via for-loops over catalog classes.
+generated_at: "2026-07-08T16:17:40Z"
+generator_version: probegrammar 0.1.0
+probes:
+    - id: F4.6.length_zero
+      description: MPTCP with length=0 (C.1), data=zeros.
+      skeleton: SYN
+      actions:
+        - action: modify
+          option:
+            layer: tcp
+            kind: 30
+            length: 0
+          note: length=C.1 (0), data=zeros
+      response_class:
+        positive: RST-ACK from PortA
+        negative: anything else
+    - id: F4.6.length_below_minimum
+      description: MPTCP with length=3 (C.2), data=zeros.
+      skeleton: SYN
+      actions:
+        - action: modify
+          option:
+            layer: tcp
+            kind: 30
+            length: 3
+            data: "00"
+          note: length=C.2 (3), data=zeros
+      response_class:
+        positive: RST-ACK from PortA
+        negative: anything else
+    - id: F4.6.length_exactly_min
+      description: MPTCP with length=4 (C.3), data=zeros.
+      skeleton: SYN
+      actions:
+        - action: modify
+          option:
+            layer: tcp
+            kind: 30
+            length: 4
+            data: "0000"
+          note: length=C.3 (4), data=zeros
+      response_class:
+        positive: RST-ACK from PortA
+        negative: anything else
+    - id: F4.6.length_min_plus_one_unit
+      description: MPTCP with length=5 (C.4), data=zeros.
+      skeleton: SYN
+      actions:
+        - action: modify
+          option:
+            layer: tcp
+            kind: 30
+            length: 5
+            data: "000000"
+          note: length=C.4 (5), data=zeros
+      response_class:
+        positive: RST-ACK from PortA
+        negative: anything else
+    - id: F4.6.length_canonical
+      description: MPTCP with length=12 (C.5), data=zeros.
+      skeleton: SYN
+      actions:
+        - action: modify
+          option:
+            layer: tcp
+            kind: 30
+            length: 12
+            data: "00000000000000000000"
+          note: length=C.5 (12), data=zeros
+      response_class:
+        positive: RST-ACK from PortA
+        negative: anything else
+    - id: F4.6.length_max_fitting
+      description: MPTCP with length=39 (C.6), data=zeros.
+      skeleton: SYN
+      actions:
+        - action: modify
+          option:
+            layer: tcp
+            kind: 30
+            length: 39
+            data: "00000000000000000000000000000000000000000000000000000000000000000000000000"
+          note: length=C.6 (39), data=zeros
+      response_class:
+        positive: RST-ACK from PortA
+        negative: anything else
+    - id: F4.6.length_area_max
+      description: MPTCP with length=40 (C.7), data=zeros.
+      skeleton: SYN
+      actions:
+        - action: modify
+          option:
+            layer: tcp
+            kind: 30
+            length: 40
+            data: "0000000000000000000000000000000000000000000000000000000000000000000000000000"
+          note: length=C.7 (40), data=zeros
+      response_class:
+        positive: RST-ACK from PortA
+        negative: anything else
+    - id: F4.6.length_area_overflow
+      description: MPTCP with length=41 (C.8), data=zeros.
+      skeleton: SYN
+      actions:
+        - action: modify
+          option:
+            layer: tcp
+            kind: 30
+            length: 41
+            data: "000000000000000000000000000000000000000000000000000000000000000000000000000000"
+          note: length=C.8 (41), data=zeros
+      response_class:
+        positive: RST-ACK from PortA
+        negative: anything else
+    - id: F4.6.data_pattern_deadbeef
+      description: MPTCP with canonical length=12, data=pattern_deadbeef.
+      skeleton: SYN
+      actions:
+        - action: modify
+          option:
+            layer: tcp
+            kind: 30
+            length: 12
+            data: "deadbeefdeadbeefdead"
+          note: length=canonical, data=F.2
+      response_class:
+        positive: RST-ACK from PortA
+        negative: anything else
+    - id: F4.6.subtype_mp_join_1
+      description: MPTCP with subtype=1, version=0, flags=0.
+      skeleton: SYN
+      actions:
+        - action: modify
+          option:
+            layer: tcp
+            kind: 30
+            length: 12
+            data: "10000000000000000000"
+          note: semantic MPTCP subtype=mp_join_1
+      response_class:
+        positive: RST-ACK from PortA
+        negative: anything else
+    - id: F4.6.subtype_dss_2
+      description: MPTCP with subtype=2, version=0, flags=0.
+      skeleton: SYN
+      actions:
+        - action: modify
+          option:
+            layer: tcp
+            kind: 30
+            length: 12
+            data: "20000000000000000000"
+          note: semantic MPTCP subtype=dss_2
+      response_class:
+        positive: RST-ACK from PortA
+        negative: anything else
+    - id: F4.6.subtype_add_addr_3
+      description: MPTCP with subtype=3, version=0, flags=0.
+      skeleton: SYN
+      actions:
+        - action: modify
+          option:
+            layer: tcp
+            kind: 30
+            length: 12
+            data: "30000000000000000000"
+          note: semantic MPTCP subtype=add_addr_3
+      response_class:
+        positive: RST-ACK from PortA
+        negative: anything else
+    - id: F4.6.subtype_remove_addr_4
+      description: MPTCP with subtype=4, version=0, flags=0.
+      skeleton: SYN
+      actions:
+        - action: modify
+          option:
+            layer: tcp
+            kind: 30
+            length: 12
+            data: "40000000000000000000"
+          note: semantic MPTCP subtype=remove_addr_4
+      response_class:
+        positive: RST-ACK from PortA
+        negative: anything else
+    - id: F4.6.subtype_mp_prio_5
+      description: MPTCP with subtype=5, version=0, flags=0.
+      skeleton: SYN
+      actions:
+        - action: modify
+          option:
+            layer: tcp
+            kind: 30
+            length: 12
+            data: "50000000000000000000"
+          note: semantic MPTCP subtype=mp_prio_5
+      response_class:
+        positive: RST-ACK from PortA
+        negative: anything else
+    - id: F4.6.subtype_mp_fail_6
+      description: MPTCP with subtype=6, version=0, flags=0.
+      skeleton: SYN
+      actions:
+        - action: modify
+          option:
+            layer: tcp
+            kind: 30
+            length: 12
+            data: "60000000000000000000"
+          note: semantic MPTCP subtype=mp_fail_6
+      response_class:
+        positive: RST-ACK from PortA
+        negative: anything else
+    - id: F4.6.subtype_mp_fastclose_7
+      description: MPTCP with subtype=7, version=0, flags=0.
+      skeleton: SYN
+      actions:
+        - action: modify
+          option:
+            layer: tcp
+            kind: 30
+            length: 12
+            data: "70000000000000000000"
+          note: semantic MPTCP subtype=mp_fastclose_7
+      response_class:
+        positive: RST-ACK from PortA
+        negative: anything else
+    - id: F4.6.subtype_mp_tcprst_8
+      description: MPTCP with subtype=8, version=0, flags=0.
+      skeleton: SYN
+      actions:
+        - action: modify
+          option:
+            layer: tcp
+            kind: 30
+            length: 12
+            data: "80000000000000000000"
+          note: semantic MPTCP subtype=mp_tcprst_8
+      response_class:
+        positive: RST-ACK from PortA
+        negative: anything else
+    - id: F4.6.subtype_reserved_max_15
+      description: MPTCP with subtype=15, version=0, flags=0.
+      skeleton: SYN
+      actions:
+        - action: modify
+          option:
+            layer: tcp
+            kind: 30
+            length: 12
+            data: "f0000000000000000000"
+          note: semantic MPTCP subtype=reserved_max_15
+      response_class:
+        positive: RST-ACK from PortA
+        negative: anything else
+    - id: F4.6.version_reserved_15
+      description: MPTCP with subtype=0, version=15 (reserved), flags=0.
+      skeleton: SYN
+      actions:
+        - action: modify
+          option:
+            layer: tcp
+            kind: 30
+            length: 12
+            data: "0f000000000000000000"
+          note: semantic MPTCP version=15 (reserved)
+      response_class:
+        positive: RST-ACK from PortA
+        negative: anything else
+    - id: F4.6.flags_max
+      description: MPTCP with subtype=0, version=0, all flag bits set (byte 1 = 0xff).
+      skeleton: SYN
+      actions:
+        - action: modify
+          option:
+            layer: tcp
+            kind: 30
+            length: 12
+            data: "00ff0000000000000000"
+          note: semantic MPTCP flags=0xff (all A–H bits)
+      response_class:
+        positive: RST-ACK from PortA
+        negative: anything else
+    - id: F4.6.body_pattern_deadbeef
+      description: MPTCP with subtype/flags=0 and the remaining body set to the DEADBEEF pattern.
+      skeleton: SYN
+      actions:
+        - action: modify
+          option:
+            layer: tcp
+            kind: 30
+            length: 12
+            data: "00deadbeefdeadbeefde"
+          note: semantic MPTCP body=deadbeef pattern, subtype/flags zero
+      response_class:
+        positive: RST-ACK from PortA
+        negative: anything else
+    - id: F4.6.dup_canonical_same
+      skeleton: SYN
+      actions:
+        - action: modify
+          option:
+            layer: tcp
+            kind: 30
+            length: 12
+            data: "00000000000000000000"
+          note: canonical MPTCP (length=12, data=zeros)
+        - action: duplicate
+          option_ref:
+            kind: 30
+          note: second MPTCP — byte-identical clone
+      response_class:
+        positive: RST-ACK from PortA
+        negative: anything else
+    - id: F4.6.dup_canonical_first_length_below_min
+      skeleton: SYN
+      actions:
+        - action: modify
+          option:
+            layer: tcp
+            kind: 30
+            length: 12
+            data: "00000000000000000000"
+          note: canonical MPTCP (length=12, data=zeros)
+        - action: modify
+          option:
+            layer: tcp
+            kind: 30
+            length: 3
+            data: "00"
+          note: "mutation: length=3 — below 4-byte minimum"
+      response_class:
+        positive: RST-ACK from PortA
+        negative: anything else
+    - id: F4.6.dup_canonical_first_data_mutation
+      skeleton: SYN
+      actions:
+        - action: modify
+          option:
+            layer: tcp
+            kind: 30
+            length: 12
+            data: "00000000000000000000"
+          note: canonical MPTCP (length=12, data=zeros)
+        - action: modify
+          option:
+            layer: tcp
+            kind: 30
+            length: 12
+            data: "deadbeefdeadbeefdead"
+          note: "mutation: MPTCP body=deadbeef pattern"
+      response_class:
+        positive: RST-ACK from PortA
+        negative: anything else
+    - id: F4.6.dup_mutation_first_length_below_min
+      skeleton: SYN
+      actions:
+        - action: modify
+          option:
+            layer: tcp
+            kind: 30
+            length: 3
+            data: "00"
+          note: "mutation: length=3 — below 4-byte minimum"
+        - action: modify
+          option:
+            layer: tcp
+            kind: 30
+            length: 12
+            data: "00000000000000000000"
+          note: canonical MPTCP (length=12, data=zeros)
+      response_class:
+        positive: RST-ACK from PortA
+        negative: anything else
+    - id: F4.6.dup_mutation_first_data_mutation
+      skeleton: SYN
+      actions:
+        - action: modify
+          option:
+            layer: tcp
+            kind: 30
+            length: 12
+            data: "deadbeefdeadbeefdead"
+          note: "mutation: MPTCP body=deadbeef pattern"
+        - action: modify
+          option:
+            layer: tcp
+            kind: 30
+            length: 12
+            data: "00000000000000000000"
+          note: canonical MPTCP (length=12, data=zeros)
+      response_class:
+        positive: RST-ACK from PortA
+        negative: anything else

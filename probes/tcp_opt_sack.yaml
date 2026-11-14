@@ -1,0 +1,327 @@
+family: F4.13
+name: tcp_opt_sack
+region: R4_tcp_option
+hypothesis: SACK block option (kind=5, RFC 2018) parser behavior. Length situations cover block-count and truncation cases; semantic probes vary left/right block edges.
+generated_at: "2026-07-08T16:17:40Z"
+generator_version: probegrammar 0.1.0
+probes:
+    - id: F4.13.length_zero
+      description: SACK with length=0 (C.1), blocks=zeros.
+      skeleton: SYN
+      actions:
+        - action: modify
+          option:
+            layer: tcp
+            kind: 5
+            length: 0
+          note: SACK length=C.1 (0), blocks=zeros
+      response_class:
+        positive: RST-ACK from PortA
+        negative: anything else
+    - id: F4.13.length_below_minimum
+      description: SACK with length=9 (C.2), blocks=zeros.
+      skeleton: SYN
+      actions:
+        - action: modify
+          option:
+            layer: tcp
+            kind: 5
+            length: 9
+            data: "00000000000000"
+          note: SACK length=C.2 (9), blocks=zeros
+      response_class:
+        positive: RST-ACK from PortA
+        negative: anything else
+    - id: F4.13.length_exactly_min
+      description: SACK with length=10 (C.3), blocks=zeros.
+      skeleton: SYN
+      actions:
+        - action: modify
+          option:
+            layer: tcp
+            kind: 5
+            length: 10
+            data: "0000000000000000"
+          note: SACK length=C.3 (10), blocks=zeros
+      response_class:
+        positive: RST-ACK from PortA
+        negative: anything else
+    - id: F4.13.length_min_plus_one_unit
+      description: SACK with length=18 (C.4), blocks=zeros.
+      skeleton: SYN
+      actions:
+        - action: modify
+          option:
+            layer: tcp
+            kind: 5
+            length: 18
+            data: "00000000000000000000000000000000"
+          note: SACK length=C.4 (18), blocks=zeros
+      response_class:
+        positive: RST-ACK from PortA
+        negative: anything else
+    - id: F4.13.length_max_fitting
+      description: SACK with length=33 (C.6) over a fixed 32-byte blocks body; only the declared length byte varies.
+      skeleton: SYN
+      actions:
+        - action: modify
+          option:
+            layer: tcp
+            kind: 5
+            length: 33
+            data: "0000000000000000000000000000000000000000000000000000000000000000"
+          note: SACK length=C.6 (33) over a fixed 32-byte body — only declared length varies
+      response_class:
+        positive: RST-ACK from PortA
+        negative: anything else
+    - id: F4.13.length_area_max
+      description: SACK with length=34 (C.7) over a fixed 32-byte blocks body; only the declared length byte varies.
+      skeleton: SYN
+      actions:
+        - action: modify
+          option:
+            layer: tcp
+            kind: 5
+            length: 34
+            data: "0000000000000000000000000000000000000000000000000000000000000000"
+          note: SACK length=C.7 (34) over a fixed 32-byte body — only declared length varies
+      response_class:
+        positive: RST-ACK from PortA
+        negative: anything else
+    - id: F4.13.length_area_overflow
+      description: SACK with length=35 (C.8) over a fixed 32-byte blocks body; only the declared length byte varies.
+      skeleton: SYN
+      actions:
+        - action: modify
+          option:
+            layer: tcp
+            kind: 5
+            length: 35
+            data: "0000000000000000000000000000000000000000000000000000000000000000"
+          note: SACK length=C.8 (35) over a fixed 32-byte body — only declared length varies
+      response_class:
+        positive: RST-ACK from PortA
+        negative: anything else
+    - id: F4.13.data_pattern_deadbeef
+      description: SACK with canonical length=10 and blocks set to the DEADBEEF pattern.
+      skeleton: SYN
+      actions:
+        - action: modify
+          option:
+            layer: tcp
+            kind: 5
+            length: 10
+            data: "deadbeefdeadbeef"
+          note: SACK length=canonical, blocks=F.2
+      response_class:
+        positive: RST-ACK from PortA
+        negative: anything else
+    - id: F4.13.data_more_than_length
+      description: SACK declares length=10 (8 blocks bytes) but carries 14 blocks bytes — 6 trailing bytes spill past the declared boundary.
+      skeleton: SYN
+      actions:
+        - action: modify
+          option:
+            layer: tcp
+            kind: 5
+            length: 10
+            data: "deadbeefdeadbeefdeadbeefdead"
+          note: declared length=10, actual blocks=14 bytes (data > length)
+      response_class:
+        positive: RST-ACK from PortA
+        negative: anything else
+    - id: F4.13.data_less_than_length
+      description: SACK declares length=10 (8 blocks bytes) but carries only 6 blocks bytes — a length-trusting receiver over-reads 2 bytes past the actual end.
+      skeleton: SYN
+      actions:
+        - action: modify
+          option:
+            layer: tcp
+            kind: 5
+            length: 10
+            data: "deadbeefdead"
+          note: declared length=10, actual blocks=6 bytes (data < length)
+      response_class:
+        positive: RST-ACK from PortA
+        negative: anything else
+    - id: F4.13.block_forward_small
+      description: SACK with one forward one-byte block.
+      skeleton: SYN
+      actions:
+        - action: modify
+          option:
+            layer: tcp
+            kind: 5
+            length: 10
+            data: "0000000100000002"
+          note: "semantic SACK blocks: block_forward_small"
+      response_class:
+        positive: RST-ACK from PortA
+        negative: anything else
+    - id: F4.13.block_equal_edges
+      description: SACK with one empty block where left edge equals right edge.
+      skeleton: SYN
+      actions:
+        - action: modify
+          option:
+            layer: tcp
+            kind: 5
+            length: 10
+            data: "000003e8000003e8"
+          note: "semantic SACK blocks: block_equal_edges"
+      response_class:
+        positive: RST-ACK from PortA
+        negative: anything else
+    - id: F4.13.block_reversed_edges
+      description: SACK with one reversed block where left edge is greater than right edge.
+      skeleton: SYN
+      actions:
+        - action: modify
+          option:
+            layer: tcp
+            kind: 5
+            length: 10
+            data: "000007d0000003e8"
+          note: "semantic SACK blocks: block_reversed_edges"
+      response_class:
+        positive: RST-ACK from PortA
+        negative: anything else
+    - id: F4.13.block_max_span
+      description: SACK with one block spanning the whole 32-bit sequence space.
+      skeleton: SYN
+      actions:
+        - action: modify
+          option:
+            layer: tcp
+            kind: 5
+            length: 10
+            data: "00000000ffffffff"
+          note: "semantic SACK blocks: block_max_span"
+      response_class:
+        positive: RST-ACK from PortA
+        negative: anything else
+    - id: F4.13.two_blocks_ordered
+      description: SACK with two ordered non-overlapping blocks.
+      skeleton: SYN
+      actions:
+        - action: modify
+          option:
+            layer: tcp
+            kind: 5
+            length: 18
+            data: "000003e8000005dc000007d0000009c4"
+          note: "semantic SACK blocks: two_blocks_ordered"
+      response_class:
+        positive: RST-ACK from PortA
+        negative: anything else
+    - id: F4.13.two_blocks_overlapping
+      description: SACK with two overlapping blocks.
+      skeleton: SYN
+      actions:
+        - action: modify
+          option:
+            layer: tcp
+            kind: 5
+            length: 18
+            data: "000003e8000007d0000005dc000009c4"
+          note: "semantic SACK blocks: two_blocks_overlapping"
+      response_class:
+        positive: RST-ACK from PortA
+        negative: anything else
+    - id: F4.13.dup_canonical_same
+      skeleton: SYN
+      actions:
+        - action: modify
+          option:
+            layer: tcp
+            kind: 5
+            length: 10
+            data: "0000000000000000"
+          note: canonical SACK (length=10, blocks=zeros)
+        - action: duplicate
+          option_ref:
+            kind: 5
+          note: second SACK — byte-identical clone
+      response_class:
+        positive: RST-ACK from PortA
+        negative: anything else
+    - id: F4.13.dup_canonical_first_length_below_min
+      skeleton: SYN
+      actions:
+        - action: modify
+          option:
+            layer: tcp
+            kind: 5
+            length: 10
+            data: "0000000000000000"
+          note: canonical SACK (length=10, blocks=zeros)
+        - action: modify
+          option:
+            layer: tcp
+            kind: 5
+            length: 9
+            data: "00000000000000"
+          note: "mutation: length=9 — below 10-byte minimum"
+      response_class:
+        positive: RST-ACK from PortA
+        negative: anything else
+    - id: F4.13.dup_mutation_first_length_below_min
+      skeleton: SYN
+      actions:
+        - action: modify
+          option:
+            layer: tcp
+            kind: 5
+            length: 9
+            data: "00000000000000"
+          note: "mutation: length=9 — below 10-byte minimum"
+        - action: modify
+          option:
+            layer: tcp
+            kind: 5
+            length: 10
+            data: "0000000000000000"
+          note: canonical SACK (length=10, blocks=zeros)
+      response_class:
+        positive: RST-ACK from PortA
+        negative: anything else
+    - id: F4.13.dup_canonical_first_data_mutation
+      skeleton: SYN
+      actions:
+        - action: modify
+          option:
+            layer: tcp
+            kind: 5
+            length: 10
+            data: "0000000000000000"
+          note: canonical SACK (length=10, blocks=zeros)
+        - action: modify
+          option:
+            layer: tcp
+            kind: 5
+            length: 10
+            data: "0000000100000002"
+          note: second SACK - one forward block
+      response_class:
+        positive: RST-ACK from PortA
+        negative: anything else
+    - id: F4.13.dup_mutation_first_data_mutation
+      skeleton: SYN
+      actions:
+        - action: modify
+          option:
+            layer: tcp
+            kind: 5
+            length: 10
+            data: "0000000100000002"
+          note: second SACK - one forward block
+        - action: modify
+          option:
+            layer: tcp
+            kind: 5
+            length: 10
+            data: "0000000000000000"
+          note: canonical SACK (length=10, blocks=zeros)
+      response_class:
+        positive: RST-ACK from PortA
+        negative: anything else

@@ -1,0 +1,77 @@
+family: F1.4
+name: ip_flags_fragoff
+region: R1_ip_header
+hypothesis: Reserved-bit, DF/MF, and non-zero fragoff handling. Tests defensive checks against impossible flag combinations on a single, non-fragmented packet.
+generated_at: "2026-07-08T16:17:40Z"
+generator_version: probegrammar 0.1.0
+probes:
+    - id: F1.4.evil_bit_set
+      skeleton: SYN
+      actions:
+        - action: modify
+          target: ip.flags
+          value: 6
+          note: Reserved + DF (RFC 3514 evil bit)
+        - action: modify
+          target: ip.fragoff
+          value: 0
+          note: Reserved + DF (RFC 3514 evil bit)
+      response_class:
+        positive: RST-ACK from PortA
+        negative: anything else
+    - id: F1.4.mf_with_no_followup
+      skeleton: SYN
+      actions:
+        - action: modify
+          target: ip.flags
+          value: 1
+          note: MF=1 on a single packet
+        - action: modify
+          target: ip.fragoff
+          value: 0
+          note: MF=1 on a single packet
+      response_class:
+        positive: RST-ACK from PortA
+        negative: anything else
+    - id: F1.4.df_plus_mf
+      skeleton: SYN
+      actions:
+        - action: modify
+          target: ip.flags
+          value: 3
+          note: DF + MF — RFC contradictory
+        - action: modify
+          target: ip.fragoff
+          value: 0
+          note: DF + MF — RFC contradictory
+      response_class:
+        positive: RST-ACK from PortA
+        negative: anything else
+    - id: F1.4.nonzero_fragoff_solo
+      skeleton: SYN
+      actions:
+        - action: modify
+          target: ip.flags
+          value: 2
+          note: DF only + fragoff=8 — claim mid-stream
+        - action: modify
+          target: ip.fragoff
+          value: 8
+          note: DF only + fragoff=8 — claim mid-stream
+      response_class:
+        positive: RST-ACK from PortA
+        negative: anything else
+    - id: F1.4.all_flags
+      skeleton: SYN
+      actions:
+        - action: modify
+          target: ip.flags
+          value: 7
+          note: every bit set
+        - action: modify
+          target: ip.fragoff
+          value: 0
+          note: every bit set
+      response_class:
+        positive: RST-ACK from PortA
+        negative: anything else

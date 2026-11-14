@@ -1,0 +1,16 @@
+# binaries
+/rmap
+*.test
+*.exe
+
+# measurement output (never committed)
+*.out
+*.db
+*.db-shm
+*.db-wal
+*.csv
+*.tsv
+*.pcap
+*.log
+
+.DS_Store

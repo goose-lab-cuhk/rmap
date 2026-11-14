@@ -1,0 +1,17 @@
+family: F1.6
+name: ip_cksum
+region: R1_ip_header
+hypothesis: Path-validation vs target-validation of IP checksum. Some middleboxes pass packets with bad IP cksum; some hosts respond anyway.
+generated_at: "2026-07-08T16:17:40Z"
+generator_version: probegrammar 0.1.0
+probes:
+    - id: F1.6.corrupt
+      skeleton: SYN
+      actions:
+        - action: corrupt
+          target: ip.cksum
+          value: 57005
+          note: "corrupt IP cksum — runner writes (correct ^ 1): guaranteed invalid, never coincidentally valid"
+      response_class:
+        positive: RST-ACK from PortA
+        negative: anything else
