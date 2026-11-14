@@ -128,8 +128,10 @@ func modeArgs() string {
 	mode, args := splitMode(os.Args[1:])
 	switch mode {
 	case "help":
-		usage()
-		os.Exit(0)
+		// Let the flag package print the usage once every flag is defined:
+		// -h makes flag.Parse call usage() and exit with status 0.
+		os.Args = []string{os.Args[0], "-h"}
+		return ""
 	case "classify":
 		os.Exit(runClassify(args))
 	case "blockrate":
