@@ -1,5 +1,5 @@
-# binaries
-/rmap
+# binaries (built inside rmap/)
+/rmap/rmap
 *.test
 *.exe
 

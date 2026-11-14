@@ -34,7 +34,7 @@ rmap is one Go program with two measurement modes, built on one probe library.
 
 | Part | Command | Input → output |
 |---|---|---|
-| 1. Probes | `probes/`, `probesets/` | the probe library and the paper's probe sets |
+| 1. Probes | `rmap/probes/`, `rmap/probesets/` | the probe library and the paper's probe sets |
 | 2. Fingerprints | `rmap scan` | targets → replies → one fingerprint per IP → vendor |
 | 3. Path survivability | `rmap ttl` | targets → per-hop replies → a verdict per probe → block rate per probe |
 | 4. Offline tools | `rmap list`, `pcap`, `dry-run`, `classify`, `blockrate` | probes → packets; saved output → fingerprints, block rates |
@@ -63,7 +63,11 @@ signature table reflects the routers it was built from.
 Requirements: Go 1.25 or newer. Sending (`scan`, `ttl`) needs Linux, for raw
 `AF_PACKET` sockets, and root. The other modes run on any OS.
 
+The code is in `rmap/`. Build it there. Every command in this README also runs
+from `rmap/`, where rmap finds its probe library (`probes/`) by default.
+
 ```bash
+cd rmap
 go build -trimpath -o rmap .                                            # this machine
 GOOS=linux GOARCH=amd64 CGO_ENABLED=0 go build -trimpath -o rmap .      # a Linux measurement host
 go test ./...
@@ -92,11 +96,11 @@ go test ./...
 - **Names.** A probe is named `F<family>.<variant>`, e.g.
   `F3.4.flags_0x03_fin_syn` (TCP flags FIN+SYN) or `F6.1.lequal_rlong`
   (two overlapping fragments).
-- **YAML.** `probes/` holds one file per family. Each probe lists the actions
+- **YAML.** `rmap/probes/` holds one file per family. Each probe lists the actions
   that turn the control SYN into it (modify, corrupt, drop, duplicate, insert,
   split, overlap). rmap's packet builder turns those actions into bytes.
 - **Probe sets.** A scan normally sends a selection, not the whole library.
-  `probesets/` holds the two sets of 22 fingerprint probes the paper selected,
+  `rmap/probesets/` holds the two sets of 22 fingerprint probes the paper selected,
   plus the control probe, in rank order. That order is also the fingerprint's
   bit order.
   - `top20ports_22.txt`: each target probed at its own answering port.
@@ -288,17 +292,20 @@ Linux send puts on the wire.
 ## Repository layout
 
 ```
-main.go, modes.go         command line and modes
-engine.go                 rmap scan: workers, sends, late-ICMP merge
-ttl_attribution.go        rmap ttl: path, sweep, verdicts
-classify.go               TCP-wins, exclusions, fingerprints, signature lookup
-blockrate.go              block rate per probe
-postrun.go                what scan and ttl compute at the end of a run
-target.go                 target files
-probe/                    probe loader, packet builder, raw sockets, reply matching, SQLite
-probes/                   the probe library: 509 probes, one YAML file per family
-probesets/                the paper's two sets of 22 fingerprint probes
-*_test.go                 tests: go test ./...
+README.md                   this file
+LICENSE                     MIT
+rmap/                       the code: build and run from here
+  main.go, modes.go         command line and modes
+  engine.go                 rmap scan: workers, sends, late-ICMP merge
+  ttl_attribution.go        rmap ttl: path, sweep, verdicts
+  classify.go               TCP-wins, exclusions, fingerprints, signature lookup
+  blockrate.go              block rate per probe
+  postrun.go                what scan and ttl compute at the end of a run
+  target.go                 target files
+  probe/                    probe loader, packet builder, raw sockets, reply matching, SQLite
+  probes/                   the probe library: 509 probes, one YAML file per family
+  probesets/                the paper's two sets of 22 fingerprint probes
+  *_test.go                 tests: go test ./...
 ```
 
 ## License
