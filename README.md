@@ -165,3 +165,7 @@ path.
   overlaps), raw-socket send and capture, reply classification, SQLite.
 - `probes/`: the 509-probe library (42 YAML files, one per probe family).
 - `probesets/`: the paper's two sets of 22 fingerprint probes.
+
+## License
+
+MIT, see [LICENSE](LICENSE).
