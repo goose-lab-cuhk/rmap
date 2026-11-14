@@ -2,33 +2,60 @@
 
 Router vendor fingerprinting from ambiguous TCP/IP packets, at a closed port.
 
-Ways to identify a router's vendor today depend on what the router exposes:
-- **Services:** banner grabbing and SNMPv3 need a service that answers.
-- **Header values:** these fingerprints read defaults such as the initial TTL
-  or the IP ID, which come from a few values that vendors share.
+Routers rarely say who made them, and today's methods see only the routers that
+give them the signal they rely on:
+- **Services:** banner grabbing and SNMPv3 need a service that names the
+  vendor, and security guidance tells operators to turn such services off.
+- **Header values:** the initial TTL or the IP ID come from a few defaults that
+  vendors share, and some of these methods need replies to several protocols.
 - **Nmap:** works best with one open and one closed TCP port.
 
-Routers expose few services, so on most routers these methods see little.
+All of them rely on what a router *emits*. rmap relies on how it *reads*: how
+the network stack that handles traffic addressed to the router parses and
+reassembles the packets it receives. Two facts make this work:
+- **Every router reads.** A router must parse what it receives, so rmap assumes
+  only one TCP port that answers a SYN. A closed port, which answers with a RST,
+  is enough: no handshake and no service are needed.
+- **Reading is ambiguous.** Protocol specifications leave corner cases open,
+  such as overlapping IP fragments or duplicated TCP options, and each
+  implementation resolves them in its own way. Stacks built differently read
+  the same packet differently.
 
-rmap needs only a closed port. It sends packets whose handling the TCP/IP
-specifications leave open: contradictory flags, malformed options and
-overlapping fragments. It then records, for each packet, whether the router
-answers. Different stacks resolve the same ambiguity differently, so the
-router's pattern of replies and silences is a fingerprint of its stack:
+**One probe, one bit.** A closed port answers every TCP segment that is not
+itself a RST with a RST. A RST therefore shows that the stack parsed the packet
+as a TCP segment for that port, and silence shows that it did not. rmap sends a
+*control probe*, a conformant SYN that the port answers, and *test probes*,
+each the same SYN with one mutation. Whether a test probe draws a reply tells
+whether the stack tolerates its mutation. For example:
 
 ```
-service-based   query a service ───▶ banner, SNMP engine ID ───────▶ vendor        needs a reachable service
-header values   one SYN ───────────▶ default TTL, IP ID, window ───▶ vendor        few values, shared by vendors
-rmap            ambiguous probes ──▶ reply or silence per probe ───▶ fingerprint   a closed port is enough
+control   SYN ────────────────────────────────────────────────────▶ RST-ACK
+
+test      the same SYN as three IP fragments; A and B overlap:
+            A  bytes [0,32)    checksum correct
+            B  bytes [0,24)    checksum corrupted
+            C  bytes [32,40)
+
+stack     keeps the first-arriving bytes ──▶ checksum correct   ──▶ RST-ACK ──▶ bit 0
+          keeps the last-arriving bytes  ──▶ checksum corrupted ──▶ silence ──▶ bit 1
 ```
+
+**What rmap does.**
+1. **Generate probes.** Enumerate mutations of a TCP SYN's header fields,
+   options and fragmentation, keeping those that need no handshake. Each is a
+   test probe; the library holds 508.
+2. **Check that probes reach the router.** A middlebox on the path may drop or
+   normalize a malformed packet before it arrives, and its silence would look
+   like the router's. `rmap ttl` measures each probe's survivability with a
+   TTL-limited sweep.
+3. **Keep probes that reach routers and tell them apart.** The built-in
+   `default` set holds 22 such probes; you can choose your own.
+4. **Fingerprint.** `rmap scan` sends the control probe and the chosen test
+   probes to each router. Its replies and silences, one bit per probe, are its
+   fingerprint.
 
 rmap stops at the fingerprint. Mapping fingerprints to vendors needs routers
 whose vendor is already known and is not part of rmap.
-
-A probe is only useful if it reaches the router: a middlebox on the path may
-drop a malformed packet before it arrives. rmap's second mode measures this for
-each probe with a TTL-limited sweep, so that probes the path filters can be
-left out of the fingerprint.
 
 ## Overview
 
