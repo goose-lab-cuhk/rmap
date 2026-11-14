@@ -1,6 +1,6 @@
-# The 22 fingerprint probes of the paper, port 33533, in rank order (= fingerprint bit order),
-# from greedy_mi_33533_tcpwins_curve.csv rows 1-22; F0.canonical_syn is the control probe.
-# Use as -probe-list for rmap scan and rmap classify.
+# rmap's default probe set: the control probe F0.canonical_syn, then 22 fingerprint
+# probes. Their order is the fingerprint's bit order.
+# rmap scan sends it when no -probe-list is given; name it with -probe-list default.
 F0.canonical_syn
 F3.6.all_ecn_bits
 F6.1.lequal_rlong

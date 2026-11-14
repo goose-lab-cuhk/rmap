@@ -1,13 +1,12 @@
 package main
 
-// The probe library (probes/) and the paper's probe sets (probesets/) are
+// The probe library (probes/) and the default probe set (probesets/) are
 // compiled into the binary, so rmap runs from any directory without data
 // files. -probes DIR reads another library from disk; -probe-list takes a
 // file or the name of a built-in set.
 
 import (
 	"embed"
-	"fmt"
 	"io/fs"
 	"os"
 	"sort"
@@ -22,10 +21,12 @@ var embeddedProbes embed.FS
 //go:embed probesets/*.txt
 var embeddedSets embed.FS
 
+// defaultProbeSet is the set rmap scan sends when no -probe-list is given.
+const defaultProbeSet = "default"
+
 // builtinSets are the probe-set names -probe-list (and -ttl-probes) accept.
 var builtinSets = map[string]string{
-	"port33533":  "probesets/port33533_22.txt",  // every target at closed port 33533
-	"top20ports": "probesets/top20ports_22.txt", // each target at its own answering port
+	defaultProbeSet: "probesets/default.txt", // the control probe and 22 fingerprint probes
 }
 
 // builtinSetNames lists the names for messages.
@@ -51,25 +52,6 @@ func loadLibrary(dir string) (*probe.Library, string, error) {
 	}
 	lib, err := probe.LoadDir(dir)
 	return lib, dir, err
-}
-
-// defaultScanSet picks the paper's probe set for a scan that names none:
-// top20ports when the target lines give their own ports, else port33533.
-func defaultScanSet(targetsFile string) string {
-	if targetsFile == "" {
-		return "port33533"
-	}
-	ts, err := ParseTargets(targetsFile)
-	if err != nil {
-		fmt.Fprintf(os.Stderr, "[!] reading %s: %v\n", targetsFile, err)
-		return "port33533"
-	}
-	for _, t := range ts {
-		if t.Port != 0 {
-			return "top20ports"
-		}
-	}
-	return "port33533"
 }
 
 // resolveTTLProbes turns a -ttl-probes value into probe IDs: the name of a

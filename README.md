@@ -23,7 +23,7 @@ rmap            ambiguous probes ──▶ reply or silence per probe ───�
 ```
 
 rmap stops at the fingerprint. Mapping fingerprints to vendors needs routers
-whose vendor is already known (the paper uses SNMPv3) and is not part of rmap.
+whose vendor is already known and is not part of rmap.
 
 A probe is only useful if it reaches the router: a middlebox on the path may
 drop a malformed packet before it arrives. rmap's second mode measures this for
@@ -36,7 +36,7 @@ rmap is one Go program with two measurement modes, built on one probe library.
 
 | Part | Command | Input → output |
 |---|---|---|
-| 1. Probes | built in (`rmap/probes/`, `rmap/probesets/`) | the probe library and the paper's probe sets |
+| 1. Probes | built in (`rmap/probes/`, `rmap/probesets/`) | the probe library and the default probe set |
 | 2. Fingerprints | `rmap scan` | targets → replies → one fingerprint per IP |
 | 3. Path survivability | `rmap ttl` | targets → per-hop replies → a verdict per probe → block rate per probe |
 | 4. Offline tools | `rmap list`, `pcap`, `dry-run`, `classify`, `blockrate` | probes → packets; saved output → fingerprints, block rates |
@@ -67,12 +67,12 @@ On a Linux host, as root:
 git clone https://github.com/goose-lab-cuhk/rmap.git
 cd rmap/rmap
 go build -o rmap .
-sudo ./rmap scan -targets targets.txt                          # fingerprints, with the paper's 22 probes
-sudo ./rmap ttl  -targets targets.txt -ttl-probes port33533    # block rates of those 22 probes
+sudo ./rmap scan -targets targets.txt                          # fingerprints, with the default 22 probes
+sudo ./rmap ttl  -targets targets.txt -ttl-probes default      # block rates of those 22 probes
 ```
 
 `targets.txt` lists one IPv4 address per line. Defaults:
-- **Built in:** the probe library, the paper's probe sets and the paper's
+- **Built in:** the probe library, the default probe set and the default
   settings.
 - **Detected:** the network interface, its address and MAC, and the gateway's
   MAC, from the default route.
@@ -81,17 +81,17 @@ The scan writes `targets.final.csv` (the replies) and
 `targets.fingerprints.tsv` (one fingerprint per IP). The sweep writes
 `block_rate.csv`.
 
-In the second command, `port33533` is the name of the paper's built-in set of
-22 probes. Without `-ttl-probes`, `rmap ttl` sweeps all 508 test probes. Which
-probes and which port to use is always your choice; see the next section.
+In the second command, `default` names the built-in set of 22 probes. Without
+`-ttl-probes`, `rmap ttl` sweeps all 508 test probes. Which probes and which
+port to use is always your choice; see the next section.
 
 ## Choosing probes and ports
 
-Both modes use the paper's probes and ports unless you name your own:
+Both modes use their defaults unless you name your own probes and ports:
 
 | | `rmap scan` | `rmap ttl` |
 |---|---|---|
-| **probes** | `-probe-list`: a built-in set (`port33533`, `top20ports`), `all`, or a file of probe IDs. Default: `port33533`, or `top20ports` when target lines give ports | `-ttl-probes`: a built-in set, a file of probe IDs, or IDs separated by commas. Default: every probe |
+| **probes** | `-probe-list`: `default` (the built-in set of 22 probes), `all`, or a file of probe IDs. Default: `default` | `-ttl-probes`: `default`, a file of probe IDs, or IDs separated by commas. Default: every probe |
 | **port** | `-port N` for every target (default 33533), or `ip:port` on a target's line for that target | `-port N` for every target (default 23000) |
 
 - **Probe files.** A probe file lists one probe ID per line; `#` lines are
@@ -105,7 +105,7 @@ Both modes use the paper's probes and ports unless you name your own:
 ```bash
 ./rmap list > my_probes.txt                       # every probe ID; keep the lines you want
 sudo ./rmap scan -targets targets.txt -probe-list my_probes.txt -port 44444
-sudo ./rmap ttl  -targets targets.txt -ttl-probes F3.4.flags_0x03_fin_syn,F6.1.lequal_rlong -port 33533
+sudo ./rmap ttl  -targets targets.txt -ttl-probes F3.4.flags_0x03_fin_syn,F6.1.lequal_rlong -port 44444
 ```
 
 With your own list, a scan's fingerprint covers your probes, in list order.
@@ -153,14 +153,10 @@ mode and flag; `rmap classify -h` and `rmap blockrate -h` list theirs.
   actions that turn the control SYN into it (modify, corrupt, drop, duplicate,
   insert, split, overlap). The files are built into the binary; `-probes DIR`
   loads another copy, for example one you changed.
-- **Probe sets.** A scan sends a selection, not the whole library. The paper's
-  two sets of 22 fingerprint probes are built in. Each lists the control probe
-  and the 22 in rank order, which is also the fingerprint's bit order. Their
-  files are in `rmap/probesets/`.
-  - `port33533`: every target probed at closed port 33533.
-  - `top20ports`: each target probed at its own answering port.
-
-  Use a set with `-probe-list NAME`, or give a file of probe IDs.
+- **Probe sets.** A scan sends a selection, not the whole library. By default
+  it sends the built-in set `default` (`rmap/probesets/default.txt`): the
+  control probe and 22 fingerprint probes, whose order is also the
+  fingerprint's bit order. `-probe-list FILE` sends your own selection, and
   `-probe-list all` sends every probe.
 
 ## Part 2: Fingerprints (`rmap scan`)
@@ -209,8 +205,7 @@ file, one `ip:port` per line:
 sudo ./rmap scan -targets ports.txt
 ```
 
-For a large target list, raise the parallelism, e.g. `-workers 3000 -pps 20000`
-as in the paper.
+For a large target list, raise the parallelism, e.g. `-workers 3000 -pps 20000`.
 
 ### Outputs
 
@@ -226,11 +221,11 @@ targets.fingerprints.tsv    ip, label, status, fingerprint
 
 ### Settings
 
-Every flag below is optional; the defaults are the paper's settings.
+Every flag below is optional.
 
 | flag | default | meaning |
 |---|---|---|
-| `-probe-list` | `port33533` (`top20ports` when targets give ports) | a built-in set, `all`, or a file of probe IDs (the control probe is added); also the fingerprint's probes and bit order |
+| `-probe-list` | `default` | `default`, `all`, or a file of probe IDs (the control probe is added); also the fingerprint's probes and bit order |
 | `-samples` | 5 | sends per probe per target |
 | `-port` | 33533 | destination port of targets without their own |
 | `-timeout`, `-testdelay`, `-fragdelay` | 3000, 100, 200 ms | reply timeout, gap between sends to a target, gap between a probe's packets |
@@ -241,7 +236,7 @@ Every flag below is optional; the defaults are the paper's settings.
 | `-iface`, `-src`, `-srcmac`, `-gwmac` | detected | the sending interface, its address and MAC, the gateway's MAC |
 
 On saved output, the same last step:
-`rmap classify -probe-list port33533 -o out.tsv targets.final.csv [more.csv ...]`.
+`rmap classify -probe-list default -o out.tsv targets.final.csv [more.csv ...]`.
 
 ## Part 3: Path survivability (`rmap ttl`)
 
@@ -282,7 +277,7 @@ For each target:
 ### Run
 
 ```bash
-sudo ./rmap ttl -targets targets.txt -ttl-probes port33533 -local YOUR_NETWORKS
+sudo ./rmap ttl -targets targets.txt -ttl-probes default -local YOUR_NETWORKS
 ```
 
 `-ttl-probes` takes a built-in set, a file of probe IDs, or IDs separated by
@@ -301,7 +296,7 @@ block_rate.csv        one row per probe: targets, blocked, block_rate, the kinds
 
 ### Settings
 
-Every flag below is optional; the defaults are the paper's settings.
+Every flag below is optional.
 
 | flag | default | meaning |
 |---|---|---|
@@ -335,7 +330,7 @@ Linux send puts on the wire.
 
 ```bash
 ./rmap list                                   # the 509 probe IDs
-./rmap list -probe-list top20ports            # the IDs of one probe set
+./rmap list -probe-list default               # the IDs of the default probe set
 ./rmap pcap pcaps/                            # every probe, one pcap per family
 ./rmap dry-run -probe F6.1.lequal_rlong       # one probe, hex-dumped
 ```
@@ -372,7 +367,7 @@ rmap/                       the code: build here
   target.go                 target files
   probe/                    probe loader, packet builder, raw sockets, reply matching, SQLite
   probes/                   the probe library: 509 probes, one YAML file per family
-  probesets/                the paper's two sets of 22 fingerprint probes
+  probesets/                the default probe set
   *_test.go                 tests: go test ./...
 ```
 

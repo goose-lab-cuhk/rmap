@@ -88,10 +88,9 @@ func main() {
 			"Restrict the run to one probe family: family id (F3.4), family name (tcp_flags), "+
 				"or region prefix (F4 = all F4.*). Applies to -list, -pcap-dir, -targets, and -target.")
 		probeList = flag.String("probe-list", "",
-			"The probes to use: a built-in set (port33533, top20ports: the paper's 22 fingerprint "+
-				"probes), all, or a file of probe IDs, one per line (# comments and blanks ignored). "+
-				"rmap scan picks the paper's set when none is given. The run aborts if a listed ID "+
-				"is not in the library.")
+			"The probes to use: default (the built-in set of 22 fingerprint probes), all, or a file "+
+				"of probe IDs, one per line (# comments and blanks ignored). rmap scan sends the "+
+				"default set when none is given. The run aborts if a listed ID is not in the library.")
 		familyCheck = flag.Bool("family-check", false,
 			"Smoke test: send ONE probe from each loaded family to -target and print a per-family "+
 				"result table (no CSV/DB). Combine with -family to scope the sweep.")
@@ -159,7 +158,7 @@ func main() {
 		ttlDir = flag.String("ttl-dir", "",
 			"In -ttl-attribution mode, write one <ip>.csv per target: a hops×probes matrix (each probe = response+details columns). Implies -full-sweep. Empty = off.")
 		ttlProbes = flag.String("ttl-probes", "",
-			"In -ttl-attribution mode, sweep only these probes: a built-in set (port33533, top20ports), a file of "+
+			"In -ttl-attribution mode, sweep only these probes: a built-in set (default), a file of "+
 				"probe IDs, or IDs separated by commas (e.g. F5.1.count_4,F3.4.flags_0x03_fin_syn). Empty = every probe. "+
 				"The F0 baseline is always swept.")
 		ttlSkipFams = flag.String("ttl-skip-families", "",
@@ -232,10 +231,10 @@ func main() {
 		ttl: *ttlAttribution, list: *listIDs, dryRun: *dryRun,
 		pcapDir: *pcapDir, targets: *targetsFile, target: *target, probe: *probeID,
 	})
-	// rmap scan sends the paper's 22 fingerprint probes unless a list is named.
+	// rmap scan sends the default set of 22 fingerprint probes unless a list is named.
 	if mode == "scan" && !flagWasSet("probe-list") && *probeID == "" {
-		*probeList = defaultScanSet(*targetsFile)
-		fmt.Fprintf(os.Stderr, "[+] probe set %s: the paper's 22 fingerprint probes (-probe-list all sends every probe)\n", *probeList)
+		*probeList = defaultProbeSet
+		fmt.Fprintf(os.Stderr, "[+] probe set %s: 22 fingerprint probes (-probe-list FILE or all to change it)\n", *probeList)
 	}
 	// -ttl-probes: a built-in set, a file of probe IDs, or IDs separated by commas.
 	if *ttlProbes != "" {

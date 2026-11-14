@@ -27,15 +27,15 @@ const modeHelp = `rmap: router vendor fingerprinting with ambiguous TCP/IP probe
 Usage: rmap <mode> [flags]
 
 Modes:
-  scan      send the paper's 22 fingerprint probes to each target, record the
-            replies, and write each IP's fingerprint:
+  scan      send 22 fingerprint probes to each target, record the replies,
+            and write each IP's fingerprint:
               sudo rmap scan -targets targets.txt
-            defaults: probe set port33533 (top20ports when target lines give a
-            port), 5 samples, port 33533, -fragdelay 200, -late-wait 120
+            defaults: probe set default, 5 samples, port 33533, -fragdelay 200,
+            -late-wait 120
   ttl       path survivability: sweep each probe at increasing TTL, decide
             whether it reaches the target or is dropped on the path, and write
             each probe's block rate:
-              sudo rmap ttl -targets targets.txt [-ttl-probes port33533]
+              sudo rmap ttl -targets targets.txt [-ttl-probes default]
             defaults: every probe, port 23000, -max-hops 40,
             -ttl-skip-above-n 30, -ttl-reach-first, -full-sweep
   list      print the IDs of the loaded probes
@@ -60,10 +60,10 @@ func usage() {
 	flag.PrintDefaults()
 }
 
-// The paper's settings, the defaults of `rmap scan` and `rmap ttl`. They are
-// put before the user's flags, so any flag the user gives wins. (Without a
-// mode word the flags keep their built-in defaults.) rmap scan also picks the
-// paper's probe set when no -probe-list is given (main.go).
+// The defaults of `rmap scan` and `rmap ttl`. They are put before the user's
+// flags, so any flag the user gives wins. (Without a mode word the flags keep
+// their built-in defaults.) rmap scan also picks the default probe set when no
+// -probe-list is given (main.go).
 var (
 	scanDefaults = []string{"-samples", "5", "-port", "33533", "-fragdelay", "200", "-late-wait", "120"}
 	ttlDefaults  = []string{"-port", "23000", "-max-hops", "40", "-ttl-skip-above-n", "30", "-ttl-reach-first", "-full-sweep"}

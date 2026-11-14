@@ -101,7 +101,7 @@ func readIDList(path string) ([]string, error) {
 
 func runClassify(args []string) int {
 	fs := flag.NewFlagSet("classify", flag.ContinueOnError)
-	probeList := fs.String("probe-list", "", "the fingerprint probes in bit order: a built-in set (port33533, top20ports) "+
+	probeList := fs.String("probe-list", "", "the fingerprint probes in bit order: a built-in set (default) "+
 		"or a file of probe IDs, one per line; a "+baselineProbe+" line is skipped (the control probe is always "+baselineProbe+")")
 	outPath := fs.String("o", "-", "output TSV (- = stdout)")
 	fs.Usage = func() {

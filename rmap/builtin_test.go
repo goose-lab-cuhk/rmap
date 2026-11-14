@@ -57,20 +57,6 @@ func TestBuiltinSets(t *testing.T) {
 	}
 }
 
-func TestDefaultScanSet(t *testing.T) {
-	dir := t.TempDir()
-	plain := filepath.Join(dir, "plain.txt")
-	ported := filepath.Join(dir, "ported.txt")
-	os.WriteFile(plain, []byte("192.0.2.1\n192.0.2.2,cisco\n"), 0o644)
-	os.WriteFile(ported, []byte("192.0.2.1\n192.0.2.2:179,juniper\n"), 0o644)
-	if s := defaultScanSet(plain); s != "port33533" {
-		t.Errorf("targets without ports: %s", s)
-	}
-	if s := defaultScanSet(ported); s != "top20ports" {
-		t.Errorf("targets with ports: %s", s)
-	}
-}
-
 func TestParseRouteAndARP(t *testing.T) {
 	route := "Iface\tDestination\tGateway \tFlags\tRefCnt\tUse\tMetric\tMask\t\tMTU\tWindow\tIRTT\n" +
 		"eth1\t00000000\t0102A8C0\t0003\t0\t0\t200\t00000000\t0\t0\t0\n" +
@@ -101,9 +87,9 @@ func TestParseRouteAndARP(t *testing.T) {
 
 // -ttl-probes: a built-in set, a file, or a comma-separated list; never the control probe.
 func TestResolveTTLProbes(t *testing.T) {
-	set, err := resolveTTLProbes("port33533")
+	set, err := resolveTTLProbes(defaultProbeSet)
 	if err != nil || len(set) != 22 {
-		t.Fatalf("port33533 -> %d IDs, %v; want 22", len(set), err)
+		t.Fatalf("%s -> %d IDs, %v; want 22", defaultProbeSet, len(set), err)
 	}
 	f := filepath.Join(t.TempDir(), "mine.txt")
 	os.WriteFile(f, []byte("# my probes\nF0.canonical_syn\nF3.4.flags_0x03_fin_syn\n\nF6.1.lequal_rlong\n"), 0o644)

@@ -22,7 +22,7 @@ func afterScan(probeList, fpOut, csvPath string) {
 		return
 	}
 	if probeList == "" || probeList == "all" {
-		fmt.Fprintln(os.Stderr, "[*] fingerprints: skipped (they are taken over a probe set: -probe-list port33533, top20ports or a file)")
+		fmt.Fprintln(os.Stderr, "[*] fingerprints: skipped (they are taken over a probe set: -probe-list default or a file)")
 		return
 	}
 	// The control probe, which decides the exclusions, is always sent: rmap
