@@ -14,15 +14,14 @@ All of them rely on what a router *emits*. rmap relies on how it *reads*: how
 the network stack that handles traffic addressed to the router parses and
 reassembles the packets it receives. Two facts make this work:
 - **Every router reads.** A router must parse what it receives, so rmap assumes
-  only one TCP port that answers a SYN-ACK. A closed port, which answers with a RST-ACK,
+  only one TCP open port that answers a SYN-ACK. A closed port, which answers with a RST-ACK,
   is enough: no handshake and no service are needed.
 - **Reading is ambiguous.** Protocol specifications leave corner cases open,
   such as overlapping IP fragments or duplicated TCP options, and each
   implementation resolves them in its own way. Stacks built differently read
   the same packet differently.
 
-**One probe, one bit.** A closed port answers every TCP segment that is not
-itself a RST-ACK with a RST-ACK. A RST-ACK therefore shows that the stack parsed the packet
+**One probe, one bit.** A closed TCP port typically responds to a SYN packet with an RST-ACK. A RST-ACK therefore shows that the stack parsed the packet
 as a TCP segment for that port, and silence shows that it did not. rmap sends a
 *control probe*, a conformant SYN that the port answers, and *test probes*,
 each the same SYN with one mutation. Whether a test probe draws a reply tells
