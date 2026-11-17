@@ -91,7 +91,7 @@ A fingerprint describes a router as seen from one vantage point.
 On a Linux host, as root:
 
 ```bash
-git clone https://github.com/goose-lab-cuhk/rmap.git
+# Download and extract the source code from this anonymous repository.
 cd rmap/rmap
 go build -o rmap .
 sudo ./rmap scan -targets targets.txt                          # fingerprints, with the default 22 probes
