@@ -17,7 +17,7 @@ import (
 // pending probe channels.
 
 // RawSockets bundles the file descriptors used for send + receive.
-// In v3 these were separate; we collapse to one fd because AF_PACKET
+// A single fd suffices, because AF_PACKET
 // supports both directions on the same socket.
 type RawSockets struct {
 	SendFd     int

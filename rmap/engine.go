@@ -20,7 +20,7 @@ import (
 // Scan mode (the fingerprint measurement) reads the first block; ttl mode
 // (the path-survivability sweep, RunTTLAttribution) reads SrcIP, DstPort,
 // Workers, Timeout, FragDelay and the TTL* fields. The TTL* fields below
-// TTLProbeList come from the survivability tool (proberunner_ttl48), unchanged.
+// TTLProbeList are settings of ttl mode only.
 type EngineConfig struct {
 	SrcIP        [4]byte
 	DstPort      uint16
@@ -67,9 +67,9 @@ type result struct {
 // Across-target: worker pool of size cfg.Workers.
 //
 // Output: wide CSV — header "ip,label,<probe_id>,<probe_id>,..." with
-// one row per target. Matches the format of the v2/v3 .out files so
-// the existing testbed/stability.py analysis pipeline works unchanged
-// on the new output.
+// one row per target. rmap classify and any downstream analysis
+// read this layout; keep it stable (ip, label, then one column per
+// probe) so they need no changes.
 func RunEngine(cfg *EngineConfig, sockets *probe.RawSockets, targets []Target, lib *probe.Library) {
 	probeIDs := lib.IDs()
 	if len(probeIDs) == 0 {
@@ -392,7 +392,7 @@ func runOneSample(cfg *EngineConfig, sendFd int, t Target, lib *probe.Library, p
 		}
 	}
 
-	// Normalise like v3 before recording: strip the remote port to a bare
+	// Normalise before recording: strip the remote port to a bare
 	// class label and flag (DNAT) when it differs from the port we hit.
 	// (Overlap probes signal via the TCP checksum — RST-ACK vs TIMEOUT —
 	// so they need no special port handling.)

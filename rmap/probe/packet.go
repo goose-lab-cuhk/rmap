@@ -5,10 +5,10 @@ import (
 	"time"
 )
 
-// This file is adapted from `nmap++ v3/probe/packet.go`. Only the
-// builders needed by the proberunner Stage 1 interpreter are kept.
-// More specialized builders (overlap fragments, MD5 SYN, etc.) can
-// be lifted from v3 when later stages need them.
+// Low-level packet builders: Internet checksums, TCP flag constants,
+// the canonical SYN and the IPv4 header. Probe-specific layouts
+// (fragments, overlaps, option mutations) are built on top of these
+// in interpret.go and option.go.
 
 // ──────────────────────────────────────────────────────────────────
 // Internet checksum helpers
@@ -64,8 +64,8 @@ const (
 
 // FillTCPSYNWithTS writes a canonical TCP SYN header with
 // MSS+WindowScale+Timestamp options into buf, NOP-padded to len(buf).
-// A 40-byte buf reproduces v3's baseline byte-for-byte, so probes that
-// mutate this header emit exactly what v3 emitted; the F5/F6
+// A 40-byte buf gives exactly the F0 baseline header, so probes that
+// mutate this header start from the same bytes as F0; the F5/F6
 // fragmentation probes pass a longer buf (see FragSegBytes) so that no
 // fragment they cut from it falls below 16 bytes.
 //

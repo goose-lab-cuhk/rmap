@@ -1,8 +1,8 @@
 package probe
 
-// Response-string normalisation, ported from `nmap++ v3/probe/db.go`.
+// Response-string normalisation.
 //
-// v3 records a *class* label, not the raw "<flags>:<port>" the listener
+// rmap records a *class* label, not the raw "<flags>:<port>" the listener
 // produces. FmtCheckDNAT strips the remote port (it is just the port we
 // sent to) to a bare class ("RST-ACK"), and appends "(DNAT)" when the
 // reply came from a different port — the middlebox/NAT-translation flag.

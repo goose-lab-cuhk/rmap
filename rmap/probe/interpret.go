@@ -81,8 +81,8 @@ func BuildPackets(p *Probe, opts BuildOptions) ([][]byte, error) {
 	tcpOpts := canonicalTCPOpts(tsval)
 	// The "bare" skeleton (non-SYN flag probes, F3.4) carries NO TCP options:
 	// keeping SYN-only options (MSS/WScale/TS) on a non-SYN packet would
-	// compound the flag mutation with an option anomaly. Mirrors v3's
-	// BuildBareTCP (a 20-byte TCP header, dataofs recomputed to 5).
+	// compound the flag mutation with an option anomaly. The result is a
+	// bare 20-byte TCP header (dataofs recomputed to 5).
 	if p.Skeleton == "bare" {
 		tcpOpts = &OptionArea{}
 	}

@@ -1,7 +1,7 @@
 package probe
 
-// Adapted from `nmap++ v3/probe/db.go`. proberunner's needs are
-// essentially identical: record every probe sent, attribute late ICMP
+// Per-run SQLite database (ProbeDB). Its job:
+// record every probe sent, attribute late ICMP
 // responses that arrive after the per-probe wait timeout, then generate
 // a corrected wide CSV at the end of the campaign.
 

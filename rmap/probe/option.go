@@ -216,8 +216,8 @@ func wireOptFromYAML(o *Option, dst [4]byte) (WireOpt, error) {
 
 // canonicalTCPOpts returns the TCP option list embedded in the
 // canonical SYN skeleton: MSS=1460, Window Scale=7, NOP, Timestamp,
-// NOP, NOP. Mirrors v3's `fillTCPSYNWithTS` layout so probes that
-// mutate this skeleton produce the same wire bytes the v3 baseline did.
+// NOP, NOP. This is the layout FillTCPSYNWithTS writes, so probes that
+// mutate this skeleton start from the same wire bytes as the baseline.
 func canonicalTCPOpts(tsval uint32) *OptionArea {
 	mss := []byte{2, 4, 0x05, 0xB4} // MSS=1460
 	ws := []byte{3, 3, 7}           // Window Scale=7

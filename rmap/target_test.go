@@ -6,7 +6,7 @@ import (
 	"testing"
 )
 
-// Per-target ports (nmapplus_ipport): "ip:port" sets Target.Port, plain lines keep Port 0 (= -port), bad ports are skipped.
+// Per-target ports: "ip:port" sets Target.Port, plain lines keep Port 0 (= -port), bad ports are skipped.
 func TestParseTargetsPort(t *testing.T) {
 	p := filepath.Join(t.TempDir(), "t.txt")
 	body := "1.2.3.4:179,ciscoSystems\n5.6.7.8,Juniper Networks, Inc.\n9.9.9.9:0,x\n9.9.9.8:70000,x\n10.0.0.1:443 label two\n11.0.0.1\n12.0.0.1:65535\n"

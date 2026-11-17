@@ -51,7 +51,7 @@ func flagWasSet(name string) bool {
 }
 
 // defaultCampaignOutPath turns "/tmp/targets.csv" into "targets.out"
-// in the current working directory. Mirrors v3/main.go's outFileName.
+// in the current working directory.
 func defaultCampaignOutPath(targetsPath string) string {
 	if targetsPath == "-" {
 		return "proberunner.out"

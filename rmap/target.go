@@ -27,7 +27,7 @@ type Target struct {
 //	8.8.8.8:179,cisco  (per-target destination port; lines without one use -port)
 //
 // The label is carried into the output CSV's second column (a free-form
-// vendor/tag) and is what testbed/*.py groups by. Blank lines and lines
+// vendor/tag), by which results can be grouped. Blank lines and lines
 // starting with '#' are ignored; bad IPs and duplicates are skipped with a
 // warning. Only IPv4 is accepted. Existing "ip,label" lists feed in unchanged.
 func ParseTargets(path string) ([]Target, error) {

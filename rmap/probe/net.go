@@ -300,7 +300,7 @@ func dispatch(dst [4]byte, ourPort uint16, resp string) {
 // but exact port-level attribution failed (e.g. the ICMP quoted too few
 // bytes, or quoted a fragment whose IPID is no longer registered). If
 // there is not exactly one live probe for that target, nothing is
-// delivered — the signal would be ambiguous. Mirrors v3.
+// delivered — the signal would be ambiguous.
 func dispatchUnmatchedForTarget(dst [4]byte) bool {
 	pendingMu.RLock()
 	var (
@@ -346,7 +346,7 @@ func RandIPID() uint16 { return uint16(rand.Intn(0xFFFE) + 1) }
 // datagram's (src,dst,ipid) → source port here, so handleICMP can still
 // map such a quote back to the probe. Entries expire on a TTL because the
 // owning probe's WaitResp returns long before a late reassembly-timeout
-// ICMP (type 11/1) can arrive (30-60 s later). Ported from v3.
+// ICMP (type 11/1) can arrive (30-60 s later).
 
 type ipidKey struct {
 	src  [4]byte
@@ -431,7 +431,7 @@ func lookupIPIDPort(src, dst [4]byte, ipid uint16) (uint16, bool) {
 // ICMP:UNMATCHED is a weak signal: it is remembered but does not outrank
 // a later, stronger attributed response (RST/SYN-ACK/exact ICMP). So we
 // keep reading after seeing one, and only fall back to "ICMP:UNMATCHED"
-// if the timeout fires with nothing stronger having arrived. Mirrors v3.
+// if the timeout fires with nothing stronger having arrived.
 func WaitResp(ch chan string, timeout time.Duration) string {
 	t := time.NewTimer(timeout)
 	defer t.Stop()
