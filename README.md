@@ -13,9 +13,7 @@ give them the signal they rely on:
 All of them rely on what a router *emits*. rmap relies on how it *reads*: how
 the network stack that handles traffic addressed to the router parses and
 reassembles the packets it receives. Two facts make this work:
-- **Every router reads.** A router must parse what it receives, so rmap assumes
-  only one TCP open port that answers a SYN-ACK. A closed port, which answers with a RST-ACK,
-  is enough: no handshake and no service are needed.
+- **Every router reads.** A router must parse the packets it receives, so rmap only requires a TCP port that responds to a SYN. A closed port, which responds with an RST-ACK, is sufficient: no handshake or running service is needed.
 - **Reading is ambiguous.** Protocol specifications leave corner cases open,
   such as overlapping IP fragments or duplicated TCP options, and each
   implementation resolves them in its own way. Stacks built differently read
